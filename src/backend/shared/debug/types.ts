@@ -8,7 +8,7 @@ import type { PlcRuntimeState } from '../simulator/types'
  * ModbusRtuClient, and WebSocketDebugClient all implement the same methods.
  *
  * openplc-web transports: ModbusRtuTransport (simulator), ModbusDataChannelTransport
- * (a WebRTC data channel, falling back to the Autonomy Edge relay per request).
+ * (a WebRTC data channel, falling back to the configured cloud relay per request).
  *
  * Which medium a session ends up on is NOT named here: the connection manager
  * publishes it as a `DebugMedium` (middleware/shared/ports/types), which is the one

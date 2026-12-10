@@ -401,6 +401,34 @@ describe('rungToSpec', () => {
     expect(spec.elements).toEqual(inputSpec.elements)
   })
 
+  it('builds and reads a two-path self-hold rung', () => {
+    const inputSpec: RungSpec = {
+      elements: [
+        {
+          kind: 'parallel',
+          branches: [
+            [{ kind: 'contact', variable: 'Start', variant: 'default' }],
+            [{ kind: 'contact', variable: 'Motor', variant: 'default' }],
+          ],
+        },
+        { kind: 'contact', variable: 'Stop', variant: 'negated' },
+        { kind: 'coil', variable: 'Motor', variant: 'default' },
+      ],
+    }
+    const built = buildRungFromSpec({
+      rungId: 'r1',
+      spec: inputSpec,
+      variables: [makeVariable('Start'), makeVariable('Motor'), makeVariable('Stop')],
+      resolveBlock,
+    })
+
+    expect(built.ok).toBe(true)
+    if (!built.ok) return
+    expect(rungToSpec(built.rung).elements).toEqual(inputSpec.elements)
+    expect(built.rung.nodes.filter((node) => node.type === 'parallel')).toHaveLength(2)
+    expect(rungLayoutDiffers(built.rung, layoutRung(built.rung, EMPTY_LABEL_SOURCE))).toBe(false)
+  })
+
   it('returns an empty spec when the rung has no left rail', () => {
     const rung: RungLadderState = {
       id: 'r1',

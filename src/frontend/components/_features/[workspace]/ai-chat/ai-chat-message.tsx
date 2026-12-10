@@ -35,7 +35,7 @@ const UserBubble = ({ message }: { message: ChatMessage }) => {
   const text = getMessageText(message.content)
   return (
     <div className='flex justify-end'>
-      <div className='max-w-[80%] select-text rounded-[14px] rounded-br-[4px] bg-brand px-3 py-2 text-[13px] leading-snug text-white shadow-[0_2px_6px_rgba(4,100,251,0.25)] [overflow-wrap:anywhere]'>
+      <div className='max-w-[80%] select-text rounded-md bg-neutral-100 px-3 py-2 text-[13px] leading-snug text-neutral-900 [overflow-wrap:anywhere] dark:bg-neutral-800 dark:text-neutral-100'>
         <p className='whitespace-pre-wrap'>{text}</p>
       </div>
     </div>
@@ -85,7 +85,7 @@ const AssistantBubble = ({ turn, language, onInsertAtCursor, onRegenerate }: Ass
   const showActions = !turn.isStreaming && (text || hasCompletedToolCalls)
 
   return (
-    <div className='w-full min-w-0 max-w-full select-text overflow-hidden rounded-xl border border-neutral-200 bg-white px-3.5 py-3 text-[12.5px] leading-[1.55] text-neutral-700 [overflow-wrap:anywhere] dark:border-neutral-800 dark:bg-neutral-900/40 dark:text-neutral-200'>
+    <div className='w-full min-w-0 max-w-full select-text overflow-hidden border-l-2 border-neutral-300 py-1 pl-3 text-[12.5px] leading-[1.55] text-neutral-700 [overflow-wrap:anywhere] dark:border-neutral-700 dark:text-neutral-200'>
       {turn.isStreaming ? (
         text ? (
           <p className='whitespace-pre-wrap'>

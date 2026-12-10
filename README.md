@@ -44,6 +44,26 @@ fetch each one again. To try a local build of openplc-hmi-widgets instead of the
 npm run dev
 ```
 
+### Cloud account server
+
+Cloud account sign-in is disabled by default in this build, so the editor does not initialize its account session against the default service. To use a self-hosted service that implements the editor's account and cloud-project API, set both server URLs and explicitly enable the account UI:
+
+```powershell
+$env:OPENPLC_DISABLE_CLOUD_ACCOUNT = 'false'
+$env:OPENPLC_EDGE_API_URL = 'https://plc.example.com/api'
+$env:OPENPLC_EDGE_WEB_URL = 'https://plc.example.com'
+npm run dev
+```
+
+Both URLs should use HTTPS for remote hosts. An OpenAI-compatible `/v1` endpoint only supports AI requests; it does not provide the account and cloud-project APIs required for editor sign-in.
+
+To keep cloud sign-in disabled:
+
+```powershell
+$env:OPENPLC_DISABLE_CLOUD_ACCOUNT = 'true'
+npm run dev
+```
+
 ### Running tests
 
 ```bash

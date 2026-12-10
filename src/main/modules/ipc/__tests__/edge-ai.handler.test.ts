@@ -75,12 +75,20 @@ const create = jest.mocked(createConversation)
 const rename = jest.mocked(renameConversation)
 const remove = jest.mocked(deleteConversation)
 const telemetry = jest.mocked(sendAiTelemetry)
+let localConversationData: unknown[] = []
+let simulatorTestData: unknown[] = []
 
 const bridge = new MainProcessBridge({
   ipcMain: {},
   mainWindow: { isDestroyed: jest.fn(() => false), isMaximized: jest.fn(() => false) },
   projectService: {},
-  store: { get: jest.fn(() => undefined) },
+  store: {
+    get: jest.fn((key: string) => (key === 'simulator_test_runs' ? simulatorTestData : localConversationData)),
+    set: jest.fn((key: string, value: unknown[]) => {
+      if (key === 'simulator_test_runs') simulatorTestData = value
+      else localConversationData = value
+    }),
+  },
   menuBuilder: {},
   pouService: {},
   compilerModule: {},
@@ -135,6 +143,56 @@ const startChat = (sender: Sender = makeSender()) => {
 
 beforeEach(() => {
   jest.clearAllMocks()
+  localConversationData = []
+  simulatorTestData = []
+})
+
+describe('local AI conversations', () => {
+  it('saves and lists a transcript under its project', () => {
+    const event = {} as never
+    const created = bridge.handleLocalAiConversationsCreate(event, { projectId: 'D:/project', title: 'Hello' }) as {
+      data: { conversation: { id: string } }
+    }
+
+    bridge.handleLocalAiConversationsSave(event, created.data.conversation.id, [
+      { id: 'm1', role: 'user', content: 'Hi', createdAt: '2026-01-01T00:00:00.000Z' },
+    ])
+
+    expect(bridge.handleLocalAiConversationsGet(event, created.data.conversation.id)).toMatchObject({
+      ok: true,
+      data: { conversation: { title: 'Hello', messages: [{ id: 'm1', content: 'Hi' }] } },
+    })
+    expect(bridge.handleLocalAiConversationsList(event, { projectId: 'D:/other' })).toMatchObject({
+      ok: true,
+      data: { conversations: [] },
+    })
+  })
+})
+
+describe('simulator test history', () => {
+  it('stores validated runs and lists them only for their project', () => {
+    const event = {} as never
+    const run = {
+      id: 'df7f71f4-49c1-4ea8-a2f3-adb5b53c6948',
+      projectPath: 'D:/project',
+      projectName: 'project',
+      pouName: 'Main',
+      name: 'Start motor',
+      createdAt: '2026-12-10T00:00:00.000Z',
+      durationMs: 250,
+      status: 'passed',
+      summary: 'All 1 test steps passed.',
+      stSnapshot: 'PROGRAM Main END_PROGRAM',
+      ladderDiagram: 'Rung 1',
+      steps: [
+        { name: 'Start', inputs: { Start: true }, expected: { Motor: true }, passed: true, elapsedMs: 25, samples: [] },
+      ],
+    }
+    expect(bridge.handleSimulatorTestRunSave(event, run)).toEqual({ success: true })
+    expect(bridge.handleSimulatorTestRunsList(event, { projectPath: 'D:/project' })).toEqual([run])
+    expect(bridge.handleSimulatorTestRunsList(event, { projectPath: 'D:/other' })).toEqual([])
+    expect(bridge.handleSimulatorTestRunSave(event, { ...run, id: 'bad-id' })).toMatchObject({ success: false })
+  })
 })
 
 describe('starting a stream', () => {

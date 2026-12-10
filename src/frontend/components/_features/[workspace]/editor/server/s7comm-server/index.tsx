@@ -194,7 +194,7 @@ const DataBlockModal = ({ isOpen, onClose, onSave, existingDbNumbers, editingBlo
 
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center bg-black/50'>
-      <div className='w-[480px] rounded-lg border border-neutral-200 bg-white p-6 shadow-xl dark:border-neutral-700 dark:bg-neutral-900'>
+      <div className='w-[480px] rounded-md border border-neutral-200 bg-white p-5 shadow-md dark:border-neutral-800 dark:bg-neutral-950'>
         <h3 className='mb-4 text-lg font-semibold text-neutral-950 dark:text-white'>
           {editingBlock ? 'Edit Data Block' : 'Add Data Block'}
         </h3>

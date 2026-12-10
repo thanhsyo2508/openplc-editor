@@ -82,26 +82,26 @@ const Step2 = ({ onNext, onPrev, isFinalStep = false, onFinish, onClose }: Step2
   }
 
   const inputStyle =
-    'border h-[40px] dark:bg-neutral-900 dark:text-neutral-100 dark:border-neutral-850 w-full rounded-lg border-neutral-300 px-[10px] text-xs text-neutral-700 outline-none focus:border-brand'
+    'h-9 w-full rounded-sm border border-neutral-300 bg-white px-2.5 text-[13px] text-neutral-800 outline-none focus:border-brand dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100'
 
   const isFormValid = capabilities.hasNativeFileDialogs ? formData.name && formData.path : !!formData.name
 
   return (
     <>
-      <div className='relative flex select-none items-center justify-center pt-2'>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-blue-500 font-bold text-white'>
+      <div role='group' aria-label={`Step 2 of ${isFinalStep ? 2 : 3}`} className='relative flex select-none items-center justify-center pb-6 pt-2'>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           1
         </div>
-        <div className='h-[2px] w-12 bg-blue-300'></div>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-white text-blue-500 dark:bg-neutral-950'>
+        <div className='h-px w-12 bg-brand'></div>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           2
         </div>
         {/* Step 3 only renders for PLC projects.  Library projects
             stop at Step 2 — see `isFinalStep`. */}
         {!isFinalStep && (
           <>
-            <div className='h-[2px] w-12 bg-gray-500'></div>
-            <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100'>
+            <div className='h-px w-12 bg-neutral-300 dark:bg-neutral-700'></div>
+            <div className='z-10 flex size-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-xs font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900'>
               3
             </div>
           </>
@@ -111,16 +111,16 @@ const Step2 = ({ onNext, onPrev, isFinalStep = false, onFinish, onClose }: Step2
       <form onSubmit={handleSubmit(handleFormSubmit)} className='flex flex-grow flex-col justify-between'>
         {/* Project Name */}
         <div className='flex flex-col items-center justify-center'>
-          <h2 className='mb-2 select-none text-center text-lg font-semibold text-neutral-1000 dark:text-white'>
-            Give a name for the project: *
+          <h2 className='mb-2 select-none text-left text-[13px] font-semibold text-neutral-800 dark:text-neutral-200'>
+            Project name
           </h2>
-          <div className='relative h-10 w-64'>
+          <div className='relative w-full'>
             <input
               id='project-name'
               className={`flex w-64 truncate bg-inherit px-2 py-0 text-sm font-medium leading-tight text-neutral-950 outline-none dark:text-white ${inputStyle}`}
               {...register('name', { required: true })}
               autoFocus
-              placeholder='Project Name'
+              placeholder='e.g. Conveyor controller'
             />
           </div>
         </div>
@@ -128,41 +128,35 @@ const Step2 = ({ onNext, onPrev, isFinalStep = false, onFinish, onClose }: Step2
         {/* Path Selection — only shown when platform supports native file dialogs */}
         {capabilities.hasNativeFileDialogs && (
           <div className='flex flex-col items-center'>
-            <h2 className='mb-2 select-none text-center text-lg font-semibold text-neutral-1000 dark:text-white'>
-              Choose an empty directory for your project: *
+            <h2 className='mb-2 select-none text-left text-[13px] font-semibold text-neutral-800 dark:text-neutral-200'>
+              Project folder
             </h2>
-            <div className='relative h-20 w-64'>
-              {' '}
-              {/* Fixed height for the div element */}
+            <div className='relative w-full'>
               <div
-                className='group flex h-10 w-full cursor-pointer items-center justify-center rounded-md border border-gray-300 p-2'
+                className='group flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm border border-neutral-300 px-2.5 text-left text-[13px] text-neutral-600 hover:border-neutral-400 dark:border-neutral-700 dark:text-neutral-300 dark:hover:border-neutral-500'
                 onClick={handlePathPicker}
               >
-                <PathIcon className='mr-2 mt-3 flex-shrink-0 cursor-pointer text-gray-400 group-hover:text-neutral-1000 dark:text-white' />
+                <PathIcon className='size-4 shrink-0 cursor-pointer text-neutral-400 group-hover:text-brand' />
                 <input
                   type='text'
                   id='project-path'
-                  className='flex w-full cursor-pointer truncate bg-inherit px-2 py-0 text-sm font-medium leading-tight text-neutral-950 outline-none dark:text-white'
-                  placeholder={path || 'Choose path'}
+                  className='flex w-full cursor-pointer truncate bg-transparent text-[13px] font-medium text-neutral-700 outline-none dark:text-neutral-200'
+                  placeholder={path || 'Choose a project directory'}
                   {...register('path')}
                   readOnly
                 />
               </div>
               {/* Error message with fixed height */}
-              {pathErrorMessage && (
-                <div className='absolute bottom-0 left-0 w-full text-sm text-red-600' style={{ height: '20px' }}>
-                  {pathErrorMessage}
-                </div>
-              )}
+              {pathErrorMessage && <p className='mt-1 text-xs text-red-600'>{pathErrorMessage}</p>}
             </div>
           </div>
         )}
         {/* Navigation Buttons */}
-        <div className='mt-4 flex flex-row justify-center space-x-4'>
+        <div className='mt-5 flex flex-row justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800'>
           <button
             type='button'
             className={cn(
-              'h-8 w-52 items-center rounded-lg bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100',
+              'h-9 w-28 items-center rounded-sm border border-neutral-300 bg-white text-center text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800',
             )}
             onClick={onPrev}
           >
@@ -171,7 +165,7 @@ const Step2 = ({ onNext, onPrev, isFinalStep = false, onFinish, onClose }: Step2
           <button
             type='submit'
             disabled={!isFormValid}
-            className={`h-8 w-52 rounded-lg bg-brand text-white ${!isFormValid ? 'cursor-not-allowed opacity-50' : ''}`}
+            className={`h-9 w-28 rounded-sm bg-brand text-xs font-semibold text-white hover:bg-blue-700 ${!isFormValid ? 'cursor-not-allowed opacity-50' : ''}`}
           >
             {isFinalStep ? 'Create Library' : 'Next'}
           </button>

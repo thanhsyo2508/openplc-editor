@@ -216,7 +216,7 @@ const PublicCatalogBrowserModal = () => {
                       className={cn(
                         'flex w-full cursor-pointer items-start gap-3 px-3 py-2.5 text-left',
                         isSelected
-                          ? 'bg-brand/15 dark:bg-brand/25 shadow-[inset_3px_0_0_var(--primary-default)]'
+                          ? 'border-l-2 border-neutral-900 bg-neutral-100 dark:border-neutral-100 dark:bg-neutral-850'
                           : 'hover:bg-neutral-50 dark:hover:bg-neutral-900',
                       )}
                     >

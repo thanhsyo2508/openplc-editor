@@ -77,7 +77,7 @@ function renderBar(account: EdgeAccountPort) {
   return render(<WorkspaceActivityBar />, { wrapper: createStoreWrapper(createTestStore(), ports) })
 }
 
-const SIGN_IN_LABEL = 'Sign in to Autonomy Edge'
+const SIGN_IN_LABEL = 'Sign in to your account'
 const ACCOUNT_MENU = { name: /account: ada lovelace/i }
 
 /** Waits for the account's first read to have gone out — the point at which `loading` is real. */

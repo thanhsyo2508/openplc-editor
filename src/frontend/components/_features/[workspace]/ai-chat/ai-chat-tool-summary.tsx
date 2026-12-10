@@ -115,7 +115,7 @@ export const AIChatToolSummary = ({ toolCalls }: AIChatToolSummaryProps) => {
         type='button'
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className='inline-flex w-fit items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-1 text-[12px] text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-white/10 dark:bg-white/[0.06] dark:text-neutral-200 dark:hover:bg-white/[0.09]'
+        className='inline-flex w-fit items-center gap-2 rounded-sm border border-neutral-200 bg-neutral-50 px-2 py-1 text-[12px] text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-850'
       >
         <CheckIcon className='text-green-500' />
         <span>
@@ -133,7 +133,7 @@ export const AIChatToolSummary = ({ toolCalls }: AIChatToolSummaryProps) => {
       </button>
 
       {open && (
-        <div className='overflow-hidden rounded-[10px] border border-neutral-200 bg-neutral-50/60 dark:border-white/[0.06] dark:bg-white/[0.025]'>
+        <div className='overflow-hidden rounded-sm border border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-950'>
           {errors.length > 0 && (
             <ToolGroup title='Failed' count={errors.length} accent='error'>
               {errors.map((call) => (

@@ -1007,7 +1007,7 @@ describe('cloud projects', () => {
   it('forwards a cloud read failure as the adapter response', async () => {
     ;(window.bridge.edgeProjectsRead as jest.Mock).mockResolvedValueOnce({
       success: false,
-      error: { title: 'Failed to open project', description: 'Autonomy Edge answered 403.', status: 403 },
+      error: { title: 'Failed to open project', description: 'Cloud service returned status 403.', status: 403 },
     })
 
     const result = await cloudAdapter.openProjectByPath('cmt7n5ke2077o07jofjr3dgr0')
@@ -1203,7 +1203,7 @@ describe('cloud projects', () => {
       }),
     ).resolves.toEqual({
       status: 'failed',
-      failure: { reason: 'unreadable', message: 'This build of the editor cannot publish to Autonomy Edge.' },
+      failure: { reason: 'unreadable', message: 'This build of the editor cannot publish cloud projects.' },
     })
   })
 
@@ -1211,7 +1211,7 @@ describe('cloud projects', () => {
   // queue for sign-in or keep the work locally.
   describe('why a cloud write failed', () => {
     const files = { projectPath: 'cmt7n5ke2077o07jofjr3dgr0', deletions: [] } as never
-    const failed = { success: false, error: 'Not signed in to Autonomy Edge.' }
+    const failed = { success: false, error: 'Not signed in.' }
 
     it('is signed-out when the account has no session, for a project and a file alike', async () => {
       const signedOut = createEditorProjectAdapter(createTestStore(), accountAnswering({ status: 'no-session' }))
@@ -1236,7 +1236,7 @@ describe('cloud projects', () => {
       )
       ;(window.bridge.edgeProjectsSaveProject as jest.Mock).mockResolvedValue({
         success: false,
-        error: 'Autonomy Edge answered 503.',
+        error: 'Cloud service returned status 503.',
       })
 
       await expect(offline.saveProject(files)).resolves.toMatchObject({ reason: 'unreachable' })
@@ -1260,7 +1260,7 @@ describe('cloud projects', () => {
         createEditorProjectAdapter(createTestStore(), accountAnswering({ status: 'unknown' })).saveProject(files),
       ).resolves.toEqual({
         success: false,
-        error: 'Autonomy Edge answered in a way this build cannot read.',
+        error: 'Cloud service returned an answer this build cannot read.',
         reason: 'unreachable',
       })
     })

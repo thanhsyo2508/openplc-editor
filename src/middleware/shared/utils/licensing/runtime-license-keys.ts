@@ -1,5 +1,5 @@
 /**
- * Public keys Autonomy Edge signs runtime licences with, one table per product,
+ * Public keys the license service signs runtime licences with, one table per product,
  * by `key_id`: raw P-256 x||y, lowercase hex, as production Edge publishes them
  * on `GET /vpp-catalog/v1/vpps/<product>/pubkey`. Licences from any other Edge
  * do not verify.

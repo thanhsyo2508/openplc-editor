@@ -22,8 +22,8 @@ const ActivityBarButton = forwardRef<HTMLButtonElement, IActivityBarButtonProps>
     >
       <div
         className={cn(
-          'rounded-md p-[5px] transition-all duration-150 hover:bg-brand-medium dark:hover:bg-neutral-900',
-          isActive && 'bg-brand-medium-dark dark:bg-neutral-700',
+          'rounded-md p-[5px] transition-colors duration-150 hover:bg-neutral-700',
+          isActive && 'bg-neutral-700',
         )}
       >
         {children}

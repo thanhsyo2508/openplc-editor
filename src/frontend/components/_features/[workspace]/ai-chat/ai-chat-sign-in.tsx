@@ -11,8 +11,8 @@ export const AIChatSignInNotice = ({ reason, onSignIn }: AIChatSignInNoticeProps
   >
     <p className='min-w-0 flex-1 text-[12.5px] leading-[1.45] text-neutral-600 dark:text-neutral-300'>
       {reason === 'expired'
-        ? 'Your session ended. Sign in to Autonomy Edge again to keep using the assistant.'
-        : 'Sign in to Autonomy Edge to use the assistant.'}
+        ? 'Your session ended. Sign in again to keep using the assistant.'
+        : 'Sign in to use the assistant.'}
     </p>
     {onSignIn && (
       <button

@@ -6,10 +6,18 @@ import { v4 as uuidv4 } from 'uuid'
 import { AIRequestError } from '../../../../../middleware/shared/ports/ai-port'
 import type { ChatMessage } from '../../../../../middleware/shared/ports/types'
 import { isRemoteProjectPath } from '../../../../../middleware/shared/ports/types'
-import { useAI, useCapabilities, useEdgeAccountPort, useProject } from '../../../../../middleware/shared/providers'
+import {
+  useAI,
+  useCapabilities,
+  useCompiler,
+  useDebugger,
+  useEdgeAccountPort,
+  useProject,
+  useSimulator,
+} from '../../../../../middleware/shared/providers'
 import { runAgenticLoop } from '../../../../services/ai/agentic-loop'
 import { collectFullProjectContext, isGraphicalLanguage } from '../../../../services/ai/context-collector'
-import { useConversation } from '../../../../services/ai/conversations'
+import { useConversation, useConversations } from '../../../../services/ai/conversations'
 import {
   extractPouST,
   generateFBDLayoutMetadata,
@@ -19,8 +27,9 @@ import {
   transpileProjectToST,
 } from '../../../../services/ai/graphical-context'
 import { repairToolUseSequence } from '../../../../services/ai/repair-tool-use-sequence'
+import { readSimulatorTestHistory, runSimulatorTest } from '../../../../services/ai/simulator-test/run-simulator-test'
 import { trackChatMessage, trackConversationCreated, trackConversationLoaded } from '../../../../services/ai/telemetry'
-import { AI_TOOLS, isMutatingTool, isNonDiffMutatingTool } from '../../../../services/ai/tools'
+import { AI_TOOLS, executeTool, isMutatingTool, isNonDiffMutatingTool } from '../../../../services/ai/tools'
 import type { AIChatMessage, AIChatRequest } from '../../../../services/ai/types'
 import { executeSaveProject } from '../../../../services/save-actions'
 import { useOpenPLCStore, useOpenPLCStoreApi } from '../../../../store'
@@ -71,12 +80,16 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
   } = useOpenPLCStore((s) => s.aiActions)
 
   const projectPort = useProject()
+  const compiler = useCompiler()
+  const simulator = useSimulator()
+  const debuggerPort = useDebugger()
   const capabilities = useCapabilities()
   const ai = useAI()
   const edgeAccount = useEdgeAccountPort()
   const {
     needsSignIn,
     ready: accountReady,
+    usingCustomProvider,
     reason: signInReason,
     noteRefusal,
     signedIn: onSignedIn,
@@ -86,9 +99,12 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
   // A local project's path is not an Edge project id; sending it makes the backend 500.
   const projectPath = useOpenPLCStore((s) => s.project.meta.path)
   const projectId = isRemoteProjectPath(projectPath) ? projectPath : undefined
+  const conversationProjectId = projectId ?? projectPath ?? undefined
   const abortRef = useRef<AbortController | null>(null)
   const [streamingMessageId, setStreamingMessageId] = useState<string | null>(null)
   const [toolStatuses, setToolStatuses] = useState<ToolStatusEntry[]>([])
+  const skipAutoRestoreRef = useRef(false)
+  const lastConversationProjectRef = useRef(conversationProjectId)
   // Latched once this turn produces diff hunks; reset per turn and on Keep/Undo.
   const [hadDiffsThisTurn, setHadDiffsThisTurn] = useState(false)
 
@@ -115,7 +131,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
   // Hydrate entitlements on open so the tier badge doesn't wait for the first send.
   const didHydrateEntitlementsRef = useRef(false)
   useEffect(() => {
-    if (!ai || !accountReady) return
+    if (!ai || !accountReady || usingCustomProvider) return
     if (didHydrateEntitlementsRef.current) return
     didHydrateEntitlementsRef.current = true
     void (async () => {
@@ -127,7 +143,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
         // Non-critical; the next successful send refreshes entitlements.
       }
     })()
-  }, [ai, accountReady, setUsage, setSubscription])
+  }, [ai, accountReady, usingCustomProvider, setUsage, setSubscription])
 
   const messages = aiState.messages
 
@@ -145,7 +161,48 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
 
   // Only conversationId transitions replace messages; refetches must not.
   const lastLoadedConversationRef = useRef<string | null>(null)
-  const { data: loadedConversation, isLoading: isLoadingConversationData } = useConversation(aiState.conversationId)
+  const isLocalConversation = aiState.conversationId?.startsWith('local-') ?? false
+  const providerConversationId =
+    aiState.conversationId && usingCustomProvider === isLocalConversation ? aiState.conversationId : null
+  const { data: loadedConversation, isLoading: isLoadingConversationData } = useConversation(providerConversationId)
+  const canAccessConversationHistory =
+    !!ai?.conversations &&
+    !!conversationProjectId &&
+    (usingCustomProvider || (capabilities.hasEdgeAccount && accountReady && !needsSignIn))
+  const { data: savedConversations } = useConversations(
+    canAccessConversationHistory ? conversationProjectId : undefined,
+  )
+
+  useEffect(() => {
+    if (lastConversationProjectRef.current === conversationProjectId) return
+    lastConversationProjectRef.current = conversationProjectId
+    skipAutoRestoreRef.current = false
+    lastLoadedConversationRef.current = null
+    clearConversation()
+  }, [conversationProjectId, clearConversation])
+
+  useEffect(() => {
+    if (
+      !canAccessConversationHistory ||
+      skipAutoRestoreRef.current ||
+      aiState.conversationId ||
+      aiState.messages.length > 0 ||
+      !savedConversations?.length
+    ) {
+      return
+    }
+    setConversationId(savedConversations[0].id)
+  }, [
+    canAccessConversationHistory,
+    aiState.conversationId,
+    aiState.messages.length,
+    savedConversations,
+    setConversationId,
+  ])
+
+  useEffect(() => {
+    if (aiState.conversationId && usingCustomProvider !== isLocalConversation) clearConversation()
+  }, [aiState.conversationId, usingCustomProvider, isLocalConversation, clearConversation])
   useEffect(() => {
     if (
       loadedConversation &&
@@ -176,6 +233,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
 
   const handleSelectConversation = useCallback(
     (id: string) => {
+      skipAutoRestoreRef.current = false
       setConversationId(id)
       replaceMessages([])
       if (ai) trackConversationLoaded(ai, { conversationId: id })
@@ -275,6 +333,20 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
       // Sending re-engages auto-follow wherever the user had scrolled to.
       followTail()
 
+      if (usingCustomProvider && !store.getState().ai.conversationId && conversationProjectId && ai.conversations) {
+        try {
+          const conversation = await ai.conversations.create({
+            projectId: conversationProjectId,
+            title: userMessage.trim().slice(0, 120) || 'New chat',
+          })
+          lastLoadedConversationRef.current = conversation.id
+          setConversationId(conversation.id)
+          void queryClient.invalidateQueries({ queryKey: ['ai-conversations', conversationProjectId] })
+        } catch {
+          setAIError('Could not save this conversation locally.')
+        }
+      }
+
       const snapshotState = store.getState()
       // An open review keeps its checkpoint, so Undo still reaches back past this turn.
       projectCheckpointRef.current = snapshotState.ai.pendingReview?.checkpoint ?? {
@@ -360,12 +432,14 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
         pouContext = projectCtx
       }
 
-      trackChatMessage(ai, {
-        language: pouLang,
-        model: 'sonnet',
-        messageCount: apiMessages.length,
-        activeEditor: pouName,
-      })
+      if (!usingCustomProvider) {
+        trackChatMessage(ai, {
+          language: pouLang,
+          model: 'sonnet',
+          messageCount: apiMessages.length,
+          activeEditor: pouName,
+        })
+      }
 
       abortRef.current?.abort()
       const controller = new AbortController()
@@ -394,6 +468,26 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
         for await (const event of runAgenticLoop(store, ai, fullRequest, AI_TOOLS, {
           signal: controller.signal,
           transpileProject,
+          runTool: (name, input) => {
+            if (name === 'run_simulator_test') {
+              return runSimulatorTest(input, {
+                store,
+                compiler,
+                simulator,
+                debugger: debuggerPort,
+                transpileProject,
+                signal: controller.signal,
+              })
+            }
+            if (name === 'read_simulator_test_history') {
+              const runId =
+                typeof input === 'object' && input !== null && 'runId' in input && typeof input.runId === 'string'
+                  ? input.runId
+                  : undefined
+              return readSimulatorTestHistory(store.getState().project.meta.path, runId)
+            }
+            return executeTool(store, name, input, { transpileProject })
+          },
         })) {
           if (event.type === 'conversation_started') {
             // Mark loaded BEFORE setConversationId, or the load effect wipes the streaming placeholder.
@@ -471,7 +565,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
               // Billing copy is composed here; the backend message is not user-facing.
               let bubbleText: string
               if (noteRefusal(event.status)) {
-                bubbleText = 'Sign in to Autonomy Edge to use the assistant.'
+                bubbleText = 'Sign in to use the assistant.'
               } else if (event.billing?.code === 'subscription_inactive') {
                 bubbleText = 'Your subscription is no longer active. Reactivate it to keep using AI features.'
               } else if (event.billing?.code === 'insufficient_acu') {
@@ -493,11 +587,13 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
 
         // Once per send, not per agentic iteration.
         try {
-          const [usage, entitlements] = await Promise.all([ai.fetchUsage(), ai.fetchEntitlements()])
-          setUsage(usage.acu.used, usage.acu.monthlyLimit)
-          setSubscription(entitlements.source.subscriptionStatus, null, entitlements.source.planSlug)
-          if (!loopHadBillingError) {
-            setBillingError(null)
+          if (!usingCustomProvider) {
+            const [usage, entitlements] = await Promise.all([ai.fetchUsage(), ai.fetchEntitlements()])
+            setUsage(usage.acu.used, usage.acu.monthlyLimit)
+            setSubscription(entitlements.source.subscriptionStatus, null, entitlements.source.planSlug)
+            if (!loopHadBillingError) {
+              setBillingError(null)
+            }
           }
         } catch {
           // Non-critical
@@ -522,6 +618,25 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
         updateMessageContent(assistantMsgId, 'Unable to get a response from the AI service. Please try again.')
       }
 
+      const conversationId = store.getState().ai.conversationId
+      if (usingCustomProvider && conversationId && ai.conversations?.save) {
+        try {
+          await ai.conversations.save(
+            conversationId,
+            store.getState().ai.messages.map(({ id, role, content, timestamp, rating }) => ({
+              id,
+              role,
+              content,
+              createdAt: new Date(timestamp).toISOString(),
+              rating,
+            })),
+          )
+          void queryClient.invalidateQueries({ queryKey: ['ai-conversations', conversationProjectId] })
+        } catch {
+          setAIError('The reply was generated, but this conversation could not be saved.')
+        }
+      }
+
       setStreamingMessageId(null)
       setAgenticLoopRunning(false)
       setAILoading(false)
@@ -532,12 +647,16 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
     [
       store,
       ai,
+      usingCustomProvider,
       needsSignIn,
       noteRefusal,
       pouName,
       language,
       projectId,
       transpileProject,
+      compiler,
+      simulator,
+      debuggerPort,
       addMessage,
       updateMessageContent,
       setAgenticLoopRunning,
@@ -549,6 +668,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
       setConversationId,
       queryClient,
       followTail,
+      conversationProjectId,
     ],
   )
 
@@ -561,6 +681,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
   }, [setAgenticLoopRunning, setAILoading])
 
   const handleClear = useCallback(() => {
+    skipAutoRestoreRef.current = true
     clearConversation()
   }, [clearConversation])
 
@@ -612,7 +733,7 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
   ])
 
   return (
-    <div className='flex h-full w-full flex-col overflow-hidden rounded-[10px] border border-neutral-200 bg-white dark:border-neutral-850 dark:bg-neutral-950'>
+    <div className='flex h-full w-full flex-col overflow-hidden border-l border-neutral-200 bg-white dark:border-neutral-850 dark:bg-neutral-950'>
       <header className='flex h-10 items-center gap-2 border-b border-neutral-100 pl-3 pr-2 dark:border-white/5'>
         <span className='text-[13px] font-semibold tracking-[0.01em] text-neutral-900 dark:text-white'>AI Chat</span>
         <AITierBadge />
@@ -627,9 +748,9 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
             Clear
           </button>
         )}
-        {ai?.conversations && (
+        {canAccessConversationHistory && conversationProjectId && (
           <AIConversationList
-            projectId={projectId}
+            projectId={conversationProjectId}
             currentConversationId={aiState.conversationId}
             onSelect={handleSelectConversation}
             onNewChat={handleClear}
@@ -668,8 +789,8 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
           className='focus-visible:ring-brand/40 min-h-0 flex-1 overflow-y-auto overflow-x-hidden outline-none [overflow-anchor:none] focus-visible:ring-1'
         >
           {messages.length === 0 ? (
-            <div className='px-7 pb-7 pt-20 text-center'>
-              <div className='mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-gradient-to-br from-brand to-blue-500 text-white shadow-[0_8px_24px_-8px_rgba(4,100,251,0.6)]'>
+            <div className='px-6 pb-6 pt-12 text-center'>
+              <div className='mx-auto mb-3 grid h-9 w-9 place-items-center rounded-md border border-neutral-200 bg-neutral-50 text-neutral-600 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300'>
                 <svg
                   width='22'
                   height='22'
@@ -683,12 +804,15 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
                   <path d='M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8' />
                 </svg>
               </div>
-              <div className='mb-1.5 text-[17px] font-semibold text-neutral-900 dark:text-white'>
-                Ask about your project
-              </div>
-              <p className='mx-auto max-w-[320px] text-[12.5px] leading-[1.55] text-neutral-500 dark:text-neutral-400'>
+              <div className='mb-1 text-sm font-semibold text-neutral-900 dark:text-white'>Ask about your project</div>
+              <p className='mx-auto max-w-[300px] text-xs leading-5 text-neutral-500 dark:text-neutral-400'>
                 The AI can create POUs, add variables, explain code, and edit your project.
               </p>
+              {canAccessConversationHistory && (
+                <p className='mx-auto mt-3 max-w-[300px] text-[11px] leading-4 text-neutral-400 dark:text-neutral-500'>
+                  Previous chats and saved context are available from History above.
+                </p>
+              )}
             </div>
           ) : (
             <div ref={messagesContentRef} className='flex min-w-0 flex-col gap-3 px-3.5 pb-2 pt-4'>
@@ -738,8 +862,14 @@ export const AIChatPanel = ({ transpileProject }: AIChatPanelProps = {}) => {
         onSend={(msg) => void handleSend(msg)}
         onCancel={handleCancel}
         isLoading={!!streamingMessageId}
-        disabled={!ai || needsSignIn}
-        disabledReason={needsSignIn ? 'Sign in to Autonomy Edge to use the assistant.' : undefined}
+        disabled={!ai || !accountReady || needsSignIn}
+        disabledReason={
+          needsSignIn
+            ? 'Sign in to use the assistant.'
+            : !accountReady
+              ? 'Loading AI connection…'
+              : undefined
+        }
       />
 
       {needsSignIn && edgeAccount && !capabilities.requiresEdgeAccount && (

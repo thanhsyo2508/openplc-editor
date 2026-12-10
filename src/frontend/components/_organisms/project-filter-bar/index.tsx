@@ -50,17 +50,14 @@ const ProjectFilterBar: React.FC<ProjectFilterBarProps> = ({ setSearchFilterValu
   }, [projectFilter, setOrderBy])
 
   return (
-    <div
-      id='project-filter-bar'
-      className='relative mb-4 flex w-full shrink-0 items-center justify-between gap-4 pr-10 xl:pr-10 3xl:pr-10 4xl:pr-0'
-    >
+    <div id='project-filter-bar' className='relative mb-7 flex w-full shrink-0 items-center justify-between gap-3'>
       <div
         id='project-filter-dropdown-container'
-        className='relative flex h-12 min-w-52 shrink-0 select-none items-center justify-around gap-3 rounded-md border border-neutral-100 bg-white py-[6px] pl-4 dark:border-neutral-800 dark:bg-neutral-900'
+        className='relative flex h-10 min-w-[142px] shrink-0 select-none items-center justify-between gap-3 border-b border-neutral-300 py-1 dark:border-neutral-700'
       >
         <div id='project-filter-dropdown-label'>
-          <span className='cursor-default whitespace-nowrap font-caption text-base font-normal text-neutral-700 dark:text-neutral-500'>
-            Order by
+          <span className='cursor-default whitespace-nowrap text-xs text-neutral-500 dark:text-neutral-400'>
+            Sort
           </span>
         </div>
         <PrimitiveDropdown.Root>
@@ -68,11 +65,9 @@ const ProjectFilterBar: React.FC<ProjectFilterBarProps> = ({ setSearchFilterValu
             <button
               id='project-filter-dropdown-button'
               type='button'
-              className='group flex h-full w-full max-w-28 flex-1 items-center justify-around rounded-md'
+              className='group flex h-full w-full max-w-28 flex-1 items-center justify-end gap-2 text-xs font-medium text-neutral-800 dark:text-neutral-100'
             >
-              <span className='whitespace-nowrap font-caption text-base font-normal text-black dark:text-white'>
-                {projectFilter}
-              </span>
+              <span className='whitespace-nowrap'>{projectFilter}</span>
               <ArrowIcon
                 size='md'
                 variant='primary'
@@ -84,7 +79,7 @@ const ProjectFilterBar: React.FC<ProjectFilterBarProps> = ({ setSearchFilterValu
           <PrimitiveDropdown.Content
             id='project-filter-dropdown-options'
             sideOffset={15}
-            className='*:align-start z-[10] w-[--radix-dropdown-menu-trigger-width] rounded-md
+            className='*:align-start z-[10] w-[--radix-dropdown-menu-trigger-width] rounded-sm
               border border-neutral-100 bg-white
               *:flex *:h-9
               *:w-full *:flex-col *:justify-center *:pl-2 *:font-caption *:text-base *:font-normal
@@ -116,16 +111,16 @@ const ProjectFilterBar: React.FC<ProjectFilterBarProps> = ({ setSearchFilterValu
       </div>
       <div
         id='project-filter-search-container'
-        className='mr-2 flex h-12 w-[704px] flex-grow items-center gap-4 rounded-lg border-[1.5px] border-neutral-100 bg-white px-8 font-caption text-base dark:border-neutral-800 dark:bg-neutral-900 xl:mr-4'
+        className='flex h-10 min-w-0 flex-1 items-center gap-3 border-b border-neutral-300 px-1 font-caption text-sm dark:border-neutral-700'
       >
-        <div id='project-filter-search-label'>
-          <MagnifierIcon className='cursor-default stroke-brand' />
+        <div id='project-filter-search-label' className='text-neutral-400'>
+          <MagnifierIcon className='size-4 cursor-default stroke-current' />
         </div>
         <InputWithRef
           id='project-filter-search-input'
           type='text'
-          placeholder='Search for a project'
-          className='h-full w-full bg-inherit text-black outline-none placeholder:select-none placeholder:font-caption placeholder:font-normal dark:text-white'
+          placeholder='Search projects'
+          className='h-full w-full bg-transparent text-sm text-neutral-900 outline-none placeholder:select-none placeholder:text-neutral-400 dark:text-white'
           onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchFilterValue(e.target.value)}
         />
       </div>

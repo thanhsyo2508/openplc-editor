@@ -94,7 +94,10 @@ const SelectContent = forwardRef<ElementRef<typeof PrimitiveSelect.Content>, ISe
       <PrimitiveSelect.Portal>
         <PrimitiveSelect.Content
           ref={forwardedRef}
-          className={className}
+          className={cn(
+            className,
+            'rounded-md border border-neutral-200 bg-white text-neutral-900 shadow-md drop-shadow-none outline-none dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-100',
+          )}
           sideOffset={sideOffset}
           alignOffset={alignOffset}
           position={position}
@@ -129,7 +132,7 @@ const SelectItem = forwardRef<ElementRef<typeof PrimitiveSelect.Item>, ISelectIt
 
 const SelectGroup = PrimitiveSelect.Group
 
-const SelectSeparator = () => <PrimitiveSelect.Separator className='m-[5px] h-px bg-brand' />
+const SelectSeparator = () => <PrimitiveSelect.Separator className='mx-1 my-1 h-px bg-neutral-200 dark:bg-neutral-800' />
 
 type ISelectLabelProps = ComponentPropsWithoutRef<typeof PrimitiveSelect.Label>
 
@@ -137,7 +140,7 @@ const SelectLabel = forwardRef<ElementRef<typeof PrimitiveSelect.Label>, ISelect
   ({ className, ...res }, forwardedRef) => {
     return (
       <PrimitiveSelect.Label
-        className={cn('text-center font-caption text-xs font-medium text-neutral-700 dark:text-white', className)}
+        className={cn('px-2 text-left font-caption text-xs font-medium text-neutral-700 dark:text-neutral-300', className)}
         {...res}
         ref={forwardedRef}
       >

@@ -8,7 +8,7 @@ type ButtonProps = ComponentPropsWithRef<'button'> & {
 }
 
 const GhostedClasses =
-  'bg-transparent focus:bg-transparent text-neutral-1000 hover:text-brand hover:bg-transparent dark:text-white justify-start hover:opacity-90 font-medium'
+  'bg-transparent focus:bg-transparent text-neutral-700 hover:text-neutral-950 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:text-white dark:hover:bg-neutral-800 justify-start font-medium'
 
 const Button = (props: ButtonProps) => {
   const { children, ghosted, className, ...res } = props
@@ -16,7 +16,7 @@ const Button = (props: ButtonProps) => {
     <button
       type='button'
       className={cn(
-        `flex h-12 w-48 items-center gap-3 rounded-md bg-brand px-5 py-3 font-caption text-xl font-normal text-white hover:bg-brand-medium-dark focus:bg-brand-medium
+        `flex h-9 w-fit items-center gap-2 rounded-sm bg-brand px-3 py-2 font-caption text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:bg-blue-700
 		${ghosted ? GhostedClasses : ''}`,
         className,
       )}

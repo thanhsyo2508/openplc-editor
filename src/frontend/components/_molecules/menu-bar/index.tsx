@@ -16,7 +16,7 @@ const MenuBar = () => {
       <EditMenu />
       <DisplayMenu />
       <HelpMenu />
-      <MenuPrimitive.Separator className={cn(SEPARATOR, 'h-[1px] w-3 rotate-90 bg-brand-light')} />
+      <MenuPrimitive.Separator className={cn(SEPARATOR, 'h-[1px] w-3 rotate-90')} />
       <RecentMenu />
     </MenuPrimitive.Root>
   )

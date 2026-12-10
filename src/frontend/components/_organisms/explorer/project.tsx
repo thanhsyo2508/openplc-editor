@@ -185,7 +185,7 @@ const Project = () => {
         {/* Project name input */}
         <div
           id='project-name-container'
-          className='flex h-8 w-full flex-1 cursor-default select-none items-center justify-start gap-1 rounded-lg bg-neutral-100 px-1.5 py-[1px] dark:bg-brand-dark'
+          className='flex h-8 w-full flex-1 cursor-default select-none items-center justify-start gap-1 border-b border-neutral-200 bg-neutral-50 px-1.5 py-[1px] dark:border-neutral-800 dark:bg-neutral-900'
           onClick={() => {
             if (canEdit && !isRenaming && !isEditingLocked) setIsEditing(true)
           }}

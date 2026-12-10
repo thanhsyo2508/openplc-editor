@@ -324,7 +324,7 @@ describe('the four kinds of failure stay apart', () => {
 
     await expect(listBranches('p1')).resolves.toEqual({
       ok: false,
-      failure: { kind: 'http', status: 500, message: 'Autonomy Edge answered 500.' },
+      failure: { kind: 'http', status: 500, message: 'Cloud service returned status 500.' },
     })
   })
 
@@ -332,7 +332,7 @@ describe('the four kinds of failure stay apart', () => {
     request.mockResolvedValueOnce({
       status: 403,
       // The filter wraps Nest's body under `error`; reading the root found nothing and the
-      // user was told only "Autonomy Edge answered 403."
+      // user was told only "Cloud service returned status 403."
       body: JSON.stringify({
         timestamp: '2026-09-15T00:00:00.000Z',
         path: '/projects/p1/branches',

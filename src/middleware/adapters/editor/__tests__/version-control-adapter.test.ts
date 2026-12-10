@@ -114,7 +114,7 @@ describe('a reported failure becomes the error the UI branches on', () => {
     bridge.edgeVcListBranches.mockResolvedValueOnce({ ok: false, failure: { kind: 'signed-out' } })
 
     await expect(createEditorVersionControlAdapter().listBranches('p1')).rejects.toThrow(
-      'Not signed in to Autonomy Edge.',
+      'Not signed in.',
     )
   })
 
@@ -127,7 +127,7 @@ describe('a reported failure becomes the error the UI branches on', () => {
     // The commit may or may not have landed. Wording it as a refusal would be the
     // dangerous direction to be wrong in.
     await expect(createEditorVersionControlAdapter().createCommit('p1', 'msg')).rejects.toThrow(
-      /Could not reach Autonomy Edge/,
+      /Could not reach the cloud service/,
     )
   })
 })
@@ -272,9 +272,9 @@ describe('an envelope this build cannot read', () => {
   ])('fails with something sayable rather than a TypeError: %s', async (_label, answer) => {
     bridge.edgeVcListBranches.mockResolvedValueOnce(answer)
 
-    // `result.ok` on `null` would otherwise raise a TypeError that says nothing about Autonomy Edge.
+    // `result.ok` on `null` would otherwise raise a TypeError that says nothing about the cloud service.
     await expect(createEditorVersionControlAdapter().listBranches('p1')).rejects.toThrow(
-      'Autonomy Edge returned an answer this build of the editor cannot read.',
+      'Cloud service returned an answer this build of the editor cannot read.',
     )
   })
 

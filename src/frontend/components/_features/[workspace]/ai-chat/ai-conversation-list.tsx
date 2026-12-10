@@ -62,11 +62,11 @@ export const AIConversationList = ({ projectId, currentConversationId, onSelect,
       <Popover.Trigger
         aria-label='Conversation history'
         title='Conversation history'
-        className='grid h-[26px] w-[26px] place-items-center rounded text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-white'
+        className='flex h-[26px] items-center gap-1.5 rounded px-1.5 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-800 dark:text-neutral-400 dark:hover:bg-white/[0.06] dark:hover:text-white'
       >
         <svg
           width='15'
-          height='15'
+          height='14'
           viewBox='0 0 24 24'
           fill='none'
           stroke='currentColor'
@@ -76,12 +76,13 @@ export const AIConversationList = ({ projectId, currentConversationId, onSelect,
         >
           <path d='M3 6h18M3 12h18M3 18h12' />
         </svg>
+        <span className='text-[11px] font-medium'>History</span>
       </Popover.Trigger>
       <Popover.Portal>
         <Popover.Content
           sideOffset={6}
           align='end'
-          className='z-50 w-72 rounded-lg border border-neutral-200 bg-white p-2 shadow-lg dark:border-neutral-700 dark:bg-neutral-900'
+          className='z-50 w-72 rounded-md border border-neutral-200 bg-white p-2 shadow-md dark:border-neutral-800 dark:bg-neutral-950'
         >
           <button
             type='button'

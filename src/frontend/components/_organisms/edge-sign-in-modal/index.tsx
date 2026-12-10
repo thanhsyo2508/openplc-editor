@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 
 import type { EdgeAccountPort, EdgeSignInOutcome } from '../../../../middleware/shared/ports/edge-account-port'
-import { AutonomyLogo } from '../../_atoms/autonomy-logo'
+import { OpenPLCIcon } from '../../../assets/icons/oplc'
 import { ProviderIcon } from '../../_atoms/provider-icons'
 import { Modal, ModalContent, ModalTitle } from '../../_molecules/modal'
 
@@ -183,19 +183,18 @@ const EdgeSignInModal = ({ open, onOpenChange, onSignedIn, account, reason = 'si
     <Modal open={open} onOpenChange={onOpenChange}>
       {/* h-fit, not h-auto: ModalContent's fixed positioning makes h-auto stretch full height;
           max-h/overflow then let a short viewport scroll instead of clipping. */}
-      <ModalContent className='flex h-fit max-h-[92vh] w-[400px] select-none flex-col gap-0 overflow-y-auto rounded-xl px-7 py-6'>
+      <ModalContent className='flex h-fit max-h-[92vh] w-[400px] select-none flex-col gap-0 overflow-y-auto rounded-md px-5 py-5'>
         {/* An SVG given only a height collapses its width to zero and the mark disappears. */}
         <div className='mb-3 flex items-center justify-center'>
-          <AutonomyLogo className='h-9 w-auto text-brand' />
+          <OpenPLCIcon className='size-9 text-brand [&_path]:fill-brand' />
         </div>
 
         <ModalTitle className='text-center text-xl font-normal text-neutral-900 dark:text-neutral-100'>
           {copy.title}
         </ModalTitle>
         <p className='text-center text-sm text-neutral-500 dark:text-neutral-400'>{copy.subtitle}</p>
-        {/* States these are Edge credentials: two logins exist in this app, this one and the PLC runtime's. */}
         <p className='mb-5 text-center text-xs text-neutral-500 dark:text-neutral-400'>
-          Use the same login as Autonomy Edge.
+          Sign in to access your cloud projects and assistant.
         </p>
 
         <form

@@ -28,7 +28,7 @@ function unwrap<T>(result: VersionControlResult<T>): T {
   const envelope = VersionControlResultSchema.safeParse(result)
 
   if (!envelope.success) {
-    throw new Error('Autonomy Edge returned an answer this build of the editor cannot read.')
+    throw new Error('Cloud service returned an answer this build of the editor cannot read.')
   }
 
   if (result.ok) {
@@ -45,10 +45,10 @@ function unwrap<T>(result: VersionControlResult<T>): T {
     case 'merge-conflict':
       throw new MergeConflictError(failure.conflictedFiles, failure.message)
     case 'signed-out':
-      throw new Error('Not signed in to Autonomy Edge.')
+      throw new Error('Not signed in.')
     case 'unreachable':
       // Named "unreachable", not a failed operation: whether it actually happened is unknown.
-      throw new Error(`Could not reach Autonomy Edge. ${failure.message}`)
+      throw new Error(`Could not reach the cloud service. ${failure.message}`)
     case 'http':
       throw new Error(failure.message)
     default: {

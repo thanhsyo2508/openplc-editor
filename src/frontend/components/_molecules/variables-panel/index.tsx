@@ -421,8 +421,8 @@ const VariablesPanel = ({
 
   return (
     <>
-      <div className='flex h-full w-full min-w-52 flex-col gap-2 overflow-hidden rounded-lg border-[0.75px] border-neutral-200 bg-white p-2 text-cp-sm font-medium text-neutral-1000 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50'>
-        <div className='flex h-7 w-[90px] select-none items-center gap-1 rounded-lg bg-neutral-100 p-1 text-cp-sm dark:bg-brand-dark'>
+      <div className='flex h-full w-full min-w-52 flex-col gap-2 overflow-hidden border-l border-neutral-200 bg-white p-2 text-cp-sm font-medium text-neutral-1000 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50'>
+        <div className='flex h-7 w-fit select-none items-center gap-1 border-b border-neutral-200 px-1 text-cp-sm dark:border-neutral-800'>
           <ZapIcon className='h-4 w-4' />
           <p>Variables</p>
         </div>

@@ -288,7 +288,7 @@ describe('readCloudProject', () => {
 
     // "You are offline" and "this project is broken" call for completely different things
     // from the user.
-    expect(result.error?.title).toBe('Could not reach Autonomy Edge')
+    expect(result.error?.title).toBe('Could not reach the cloud service')
   })
 
   it('fails when the payload carries no files', async () => {
@@ -523,7 +523,7 @@ describe('saveCloudProject', () => {
 
     await expect(saveCloudProject(files)).resolves.toMatchObject({
       success: false,
-      error: expect.stringContaining('Not signed in to Autonomy Edge.'),
+      error: expect.stringContaining('Not signed in.'),
     })
   })
 

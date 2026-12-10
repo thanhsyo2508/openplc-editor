@@ -21,8 +21,8 @@ const SourceControlPanel = ({ projectId }: SourceControlPanelProps) => {
     <div className='flex h-full w-full flex-col'>
       {/* Header */}
       <div className='shrink-0 px-2 py-2'>
-        <div className='flex h-8 w-full cursor-default select-none items-center justify-start rounded-lg bg-neutral-100 px-1.5 dark:bg-brand-dark'>
-          <GitBranch className='h-3.5 w-3.5 text-[#0464FB]' />
+        <div className='flex h-8 w-full cursor-default select-none items-center justify-start border-b border-neutral-200 bg-neutral-50 px-1.5 dark:border-neutral-800 dark:bg-neutral-900'>
+          <GitBranch className='h-3.5 w-3.5 text-neutral-600 dark:text-neutral-400' />
           <span className='pl-1.5 font-caption text-xs font-medium text-neutral-1000 duration-500 ease-in-out dark:text-neutral-50'>
             Source Control
           </span>
@@ -36,7 +36,7 @@ const SourceControlPanel = ({ projectId }: SourceControlPanelProps) => {
           className={cn(
             'h-7 flex-1 rounded-s-md text-xs font-medium transition-colors duration-150',
             activeView === 'changes'
-              ? 'bg-blue-500 text-white'
+              ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
               : 'bg-neutral-100 text-neutral-500 hover:text-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200',
           )}
         >
@@ -48,7 +48,7 @@ const SourceControlPanel = ({ projectId }: SourceControlPanelProps) => {
           className={cn(
             'h-7 flex-1 text-xs font-medium transition-colors duration-150',
             activeView === 'stash'
-              ? 'bg-blue-500 text-white'
+              ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
               : 'bg-neutral-100 text-neutral-500 hover:text-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200',
           )}
         >
@@ -59,7 +59,7 @@ const SourceControlPanel = ({ projectId }: SourceControlPanelProps) => {
           className={cn(
             'h-7 flex-1 rounded-e-md text-xs font-medium transition-colors duration-150',
             activeView === 'history'
-              ? 'bg-blue-500 text-white'
+              ? 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900'
               : 'bg-neutral-100 text-neutral-500 hover:text-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-200',
           )}
         >

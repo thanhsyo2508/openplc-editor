@@ -126,7 +126,7 @@ const Console = memo(() => {
     <div
       ref={containerRef}
       aria-label='Console'
-      className='relative h-full w-full select-text overflow-auto text-cp-base font-semibold text-brand-dark focus:outline-none dark:text-neutral-50'
+      className='relative h-full w-full select-text overflow-auto font-mono text-xs leading-5 text-neutral-800 focus:outline-none dark:text-neutral-200'
     >
       {filteredLogs.length > 0 &&
         filteredLogs.map((log) => (

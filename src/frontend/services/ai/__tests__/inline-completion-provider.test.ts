@@ -659,7 +659,7 @@ function makeSession(): {
   }
 }
 
-const refused = () => Object.assign(new Error('Sign in to Autonomy Edge to use the assistant.'), { status: 401 })
+const refused = () => Object.assign(new Error('Sign in to use the assistant.'), { status: 401 })
 
 describe('a signed-out account', () => {
   it('stops asking after a 401 and asks again once the backoff has elapsed', async () => {

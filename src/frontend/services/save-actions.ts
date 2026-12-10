@@ -354,7 +354,7 @@ async function fallBackToSaveAs(
   capabilities: PlatformCapabilities,
 ): Promise<boolean> {
   toast({
-    title: 'Autonomy Edge could not be reached',
+    title: 'Cloud service could not be reached',
     description: 'Choose a folder to keep a local copy of the project, so nothing you did is lost.',
     variant: 'warn',
   })

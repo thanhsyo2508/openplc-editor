@@ -77,11 +77,14 @@ export interface PlatformCapabilities {
   isDevMode: boolean
 }
 
+const editorCloudAccountEnabled =
+  process.env.NODE_ENV === 'test' || process.env.OPENPLC_DISABLE_CLOUD_ACCOUNT !== 'true'
+
 export const EDITOR_CAPABILITIES: PlatformCapabilities = {
   isNativeApplication: true,
   hasNativeFileDialogs: true,
   hasAuthentication: false,
-  hasEdgeAccount: true,
+  hasEdgeAccount: editorCloudAccountEnabled,
   requiresEdgeAccount: false,
   hasLocalSerialPorts: true,
   hasOrchestratorDevices: false,

@@ -10,6 +10,7 @@ import type {
   listConversations,
   renameConversation,
 } from '@root/backend/editor/edge-ai'
+import type { OpenAICompatibleSettings } from '@root/backend/editor/openai-compatible-ai'
 import type { CompileProgramIpcArgs } from '@root/middleware/adapters/editor/compile-program-flow'
 import type { CompileLibraryIpcArgs } from '@root/middleware/adapters/editor/compiler-adapter'
 import type {
@@ -354,12 +355,32 @@ const rendererProcessBridge = {
   ): EdgeAiReply<typeof renameConversation> => ipcRenderer.invoke('edge-ai:conversations-rename', conversationId, body),
   edgeAiDeleteConversation: (conversationId: string): EdgeAiReply<typeof deleteConversation> =>
     ipcRenderer.invoke('edge-ai:conversations-delete', conversationId),
+  aiLocalConversationsList: (options: { projectId?: string } = {}) =>
+    ipcRenderer.invoke('ai-local-conversations:list', options),
+  aiLocalConversationsGet: (conversationId: string) => ipcRenderer.invoke('ai-local-conversations:get', conversationId),
+  aiLocalConversationsCreate: (body: { projectId?: string; title?: string }) =>
+    ipcRenderer.invoke('ai-local-conversations:create', body),
+  aiLocalConversationsSave: (conversationId: string, messages: unknown[]) =>
+    ipcRenderer.invoke('ai-local-conversations:save', conversationId, messages),
+  aiLocalConversationsRename: (conversationId: string, title: string) =>
+    ipcRenderer.invoke('ai-local-conversations:rename', conversationId, title),
+  aiLocalConversationsDelete: (conversationId: string) =>
+    ipcRenderer.invoke('ai-local-conversations:delete', conversationId),
+  simulatorTestRunSave: (run: Record<string, unknown>): Promise<{ success: boolean; error?: string }> =>
+    ipcRenderer.invoke('simulator-test-run:save', run),
+  simulatorTestRunsList: (options: { projectPath: string; runId?: string }) =>
+    ipcRenderer.invoke('simulator-test-run:list', options) as Promise<unknown[]>,
 
   // Opens a streamed request and returns the id every event below carries.
   edgeAiStreamStart: (request: {
     kind: 'chat' | 'completion'
     body: Record<string, unknown>
   }): Promise<EdgeAiResult<{ streamId: string }>> => ipcRenderer.invoke('edge-ai:stream-start', request),
+  aiProviderGet: (): Promise<{ ok: true; data: OpenAICompatibleSettings }> => ipcRenderer.invoke('ai-provider:get'),
+  aiProviderSave: (settings: { baseUrl: string; model: string; apiKey: string; enabled: boolean }) =>
+    ipcRenderer.invoke('ai-provider:save', settings) as Promise<EdgeAiResult<OpenAICompatibleSettings>>,
+  aiProviderTest: (settings: { baseUrl: string; model: string; apiKey: string }) =>
+    ipcRenderer.invoke('ai-provider:test', settings) as Promise<EdgeAiResult<null>>,
   /** Cancels the upstream request. No further event follows, and aborting a finished stream is a no-op. */
   edgeAiStreamAbort: (streamId: string): Promise<EdgeAiResult<null>> =>
     ipcRenderer.invoke('edge-ai:stream-abort', streamId),

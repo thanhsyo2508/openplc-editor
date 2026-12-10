@@ -1,7 +1,11 @@
 /** @type {import('tailwindcss').Config} */
 
 module.exports = {
-  content: ['./src/**/*.{js,jsx,ts,tsx,ejs,html}'],
+  content: [
+    './src/{backend,cli,frontend,main,middleware,types,__architecture__,__fixtures__,__tests__}/**/*.{js,jsx,ts,tsx,ejs,html}',
+    './src/main.tsx',
+    './src/index.ejs',
+  ],
   darkMode: 'class',
   theme: {
     extend: {
@@ -40,7 +44,7 @@ module.exports = {
         },
       },
       fontFamily: {
-        display: ['Poppins', 'sans-serif'] /* Font for body text, titles and displays */,
+        display: ['Inter', 'Segoe UI', 'sans-serif'] /* Interface headings use the same clear family as controls. */,
         caption: ['Inter', 'sans-serif'] /* Font for captions, labels, buttons and legends */,
       },
       screens: {

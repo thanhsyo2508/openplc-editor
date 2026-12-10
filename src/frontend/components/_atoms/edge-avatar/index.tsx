@@ -7,7 +7,7 @@ import { resolveInitials } from './resolve-initials'
  * The signed-in user's picture, mirroring how Edge renders it.
  *
  * Reimplemented rather than imported: the Edge avatar lives in
- * `@autonomy-edge/design-system`, which is a package of a different repository
+ * the account design system, which is a package of a different repository
  * that this project does not depend on. The behaviour is what has to match —
  * photo when there is one, otherwise initials over the colour the account picked
  * — so the same user looks the same in both apps.

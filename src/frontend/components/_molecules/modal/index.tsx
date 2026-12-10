@@ -17,7 +17,7 @@ const ModalOverlay = forwardRef<
   <PrimitiveDialog.Overlay
     ref={ref}
     className={cn(
-      'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/50 backdrop-blur-sm transition-opacity',
+      'data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 fixed inset-0 z-50 bg-black/45 transition-opacity',
       className,
     )}
     {...props}
@@ -37,7 +37,7 @@ const ModalContent = forwardRef<
       ref={ref}
       aria-describedby={undefined}
       className={cn(
-        'box fixed inset-0 z-50 m-auto flex h-fit max-h-[92vh] w-[525px] flex-col gap-4 overflow-y-auto rounded-lg bg-white p-4 outline-none dark:bg-neutral-950',
+        'box fixed inset-0 z-50 m-auto flex h-fit max-h-[92vh] w-[525px] flex-col gap-4 overflow-y-auto rounded-md bg-white p-5 outline-none dark:bg-neutral-950',
         className,
       )}
       {...props}

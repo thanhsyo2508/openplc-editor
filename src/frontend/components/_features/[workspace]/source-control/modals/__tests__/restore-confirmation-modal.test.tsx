@@ -16,9 +16,9 @@ const PROPS = {
 
 describe('RestoreConfirmationModal', () => {
   it('says why the restore failed, in the dialog that is still open', () => {
-    render(<RestoreConfirmationModal {...PROPS} error='Autonomy Edge answered 409.' />)
+    render(<RestoreConfirmationModal {...PROPS} error='Cloud service returned status 409.' />)
 
-    screen.getByText('Autonomy Edge answered 409.')
+    screen.getByText('Cloud service returned status 409.')
     // Still a confirmation, not an error screen: the reader can retry or back out.
     expect(button('Restore').disabled).toBe(false)
   })

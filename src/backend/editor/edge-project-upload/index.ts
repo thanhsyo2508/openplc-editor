@@ -373,7 +373,7 @@ export async function uploadProjectToCloud(params: UploadProjectParams): Promise
   if (response.status >= 400) {
     const parsed = parseJsonBodyAs(response.body, ImportErrorSchema)
     const raw = parsed?.message ?? parsed?.error?.message
-    const message = Array.isArray(raw) ? raw.join('; ') : (raw ?? `Autonomy Edge answered ${response.status}.`)
+    const message = Array.isArray(raw) ? raw.join('; ') : (raw ?? `Cloud service returned status ${response.status}.`)
 
     return { status: 'failed', failure: { reason: 'rejected', status: response.status, message } }
   }

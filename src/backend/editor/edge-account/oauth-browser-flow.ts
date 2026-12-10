@@ -120,22 +120,16 @@ function escapeHtml(text: string): string {
 }
 
 /** Self-contained: the CSP below forbids every external resource, so nothing here may need one. */
-/**
- * The Autonomy `<>` mark, path for path the one the sign-in dialog shows (see
- * `frontend/components/_atoms/autonomy-logo`), so the tab reads as the same product the
- * user just left. Inline: the CSP forbids fetching it.
- */
-const AUTONOMY_MARK =
-  '<svg viewBox="0 0 124 86" width="62" height="43" aria-hidden="true"><path fill="currentColor" ' +
-  'd="M41.892 0 0 43l41.892 43 9.216-9.653-25.56-25.985c-1.877-1.907-4.389-2.974-7.003-2.974H11.73v-8.776h6.815' +
-  'c2.614 0 5.126-1.067 7.002-2.974L51.108 9.653zM82.108 0 124 43 82.108 86l-9.216-9.653 25.56-25.985c1.877-1.907 ' +
-  '4.389-2.974 7.003-2.974h6.815v-8.776h-6.815c-2.614 0-5.126-1.067-7.002-2.974L72.892 9.653z"/></svg>'
+/** Inline OpenPLC mark: the CSP forbids fetching external assets. */
+const OPENPLC_MARK =
+  '<svg viewBox="0 0 12 12" width="36" height="36" fill="none" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">' +
+  '<path fill="currentColor" d="M4.749 3.429 2.143 6l2.606 2.571.573-.577-1.59-1.554a.61.61 0 0 0-.436-.177h-.424v-.525h.424c.163 0 .319-.064.436-.178l1.59-1.554-.573-.577Zm2.502 0L9.857 6 7.251 8.571l-.573-.577 1.59-1.554a.61.61 0 0 1 .435-.177h.424v-.525h-.424a.61.61 0 0 1-.435-.178l-1.59-1.554.573-.577Z"/></svg>'
 
 export function renderDonePage(outcome: PageOutcome): string {
   const ok = outcome === 'ok'
   const title = ok ? 'You are signed in' : 'That sign-in did not finish'
   const body = ok
-    ? 'Your Autonomy Edge account is now connected to OpenPLC Editor. You can close this tab and go back to the editor.'
+    ? 'Your account is now connected to OpenPLC Editor. You can close this tab and go back to the editor.'
     : 'Go back to OpenPLC Editor and try again, or sign in there with your email and password.'
   const eyebrow = ok ? 'Signed in' : 'Not signed in'
 
@@ -204,11 +198,11 @@ export function renderDonePage(outcome: PageOutcome): string {
 </head>
 <body>
 <main style="--status: ${ok ? 'var(--ok)' : 'var(--warn)'}">
-  <div class="logo">${AUTONOMY_MARK}</div>
+  <div class="logo">${OPENPLC_MARK}</div>
   <span class="eyebrow">${eyebrow}</span>
   <h1>${escapeHtml(title)}</h1>
   <p>${escapeHtml(body)}</p>
-  <footer><strong>OpenPLC Editor</strong> &middot; Autonomy Edge</footer>
+  <footer><strong>OpenPLC Editor</strong></footer>
 </main>
 </body>
 </html>

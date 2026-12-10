@@ -238,7 +238,7 @@ const VariablesTable = ({
                     aria-label='Add variable'
                     disabled={addDisabled}
                     onClick={onAddVariable}
-                    className='w-full px-3 text-left text-neutral-500 hover:text-brand disabled:cursor-not-allowed disabled:opacity-50'
+                    className='w-full px-3 text-left text-neutral-700 hover:text-brand-medium dark:text-neutral-300 dark:hover:text-brand-light disabled:cursor-not-allowed disabled:opacity-50'
                   >
                     + Add variable
                   </button>

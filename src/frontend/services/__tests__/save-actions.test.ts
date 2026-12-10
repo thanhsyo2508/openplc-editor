@@ -230,7 +230,7 @@ describe('save-actions', () => {
         expect(lastToast()).toMatchObject({ title: 'Not saved — your session ended', variant: 'fail' })
       })
 
-      it('falls back to Save As on the desktop when Autonomy Edge cannot be reached', async () => {
+      it('falls back to Save As on the desktop when the cloud service cannot be reached', async () => {
         const projectPort = makeProjectPort()
         vi.mocked(projectPort.saveProject)
           .mockResolvedValueOnce({ success: false, reason: 'unreachable' })
@@ -581,7 +581,7 @@ describe('save-actions', () => {
         expect(lastToast()?.description).toContain('"CloudFile" saves on its own')
       })
 
-      it('falls back to Save As for the whole project on the desktop when Autonomy Edge cannot be reached', async () => {
+      it('falls back to Save As for the whole project on the desktop when the cloud service cannot be reached', async () => {
         createLadderPou('OfflineFile')
         const projectPort = makeProjectPort()
         vi.mocked(projectPort.saveFile).mockResolvedValue({ success: false, reason: 'unreachable' })

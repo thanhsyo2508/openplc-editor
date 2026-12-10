@@ -120,7 +120,7 @@ const PlcLogs = memo(() => {
     <div
       ref={containerRef}
       aria-label='PLC Logs'
-      className='relative h-full w-full select-text overflow-auto text-cp-base font-semibold text-brand-dark focus:outline-none dark:text-neutral-50'
+      className='relative h-full w-full select-text overflow-auto font-mono text-xs leading-5 text-neutral-800 focus:outline-none dark:text-neutral-200'
     >
       {logsRefusal !== null && (
         <p className='p-2 text-sm font-normal text-neutral-600 dark:text-neutral-400'>{logsRefusal}.</p>

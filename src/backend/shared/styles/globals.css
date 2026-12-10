@@ -32,7 +32,7 @@
 
 ::-webkit-scrollbar-thumb {
   border-radius: 0.5rem;
-  background-color: var(--primary-medium);
+  background-color: #737b86;
   transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
   transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   transition-duration: 700ms;
@@ -47,7 +47,7 @@
  * 4px at 30% opacity, which reads as "nothing more to see" on a short pane. */
 .oplc-visible-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--primary-medium) transparent;
+  scrollbar-color: #737b86 transparent;
 }
 
 .oplc-visible-scrollbar::-webkit-scrollbar {
@@ -71,7 +71,7 @@
   overflow-y: auto !important;
   overflow-x: hidden;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary-medium) transparent;
+  scrollbar-color: #737b86 transparent;
 }
 
 [data-radix-select-viewport].oplc-select-viewport::-webkit-scrollbar {
@@ -82,7 +82,7 @@
 }
 
 [data-radix-select-viewport].oplc-select-viewport::-webkit-scrollbar-thumb {
-  background-color: var(--primary-medium);
+  background-color: #737b86;
   border-radius: 0.5rem;
   border: 2px solid transparent;
   background-clip: content-box;
@@ -202,7 +202,7 @@
 
 @layer components {
   .box {
-    @apply border border-brand-light shadow-oplc dark:border-brand-medium-dark dark:shadow-oplc-dark;
+    @apply border border-neutral-200 shadow-md dark:border-neutral-800 dark:shadow-none;
   }
   /* Classes for the custom titlebar*/
   .oplc-titlebar-container {
@@ -218,7 +218,7 @@
     display: flex;
     user-select: none;
     height: 100%;
-    background-color: var(--primary-dark);
+    background-color: #171b20;
     left: 0;
     width: 100%;
   }

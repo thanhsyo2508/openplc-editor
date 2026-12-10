@@ -53,9 +53,9 @@ export interface SystemPort {
   log(level: 'info' | 'error', message: string): void
 
   /**
-   * Absolute base URL of the Autonomy Edge **web app** — the host that serves
+   * Absolute base URL of the cloud **web app** — the host that serves
    * user-facing pages such as `/buy`. NOT the API host: those are different
-   * origins (`edge.autonomylogic.com` vs `api.autonomylogic.com`), and deriving
+   * origins (web app vs API), and deriving
    * one from the other by string surgery would break the moment either moves.
    *
    * A port and not a shared constant because each platform resolves it

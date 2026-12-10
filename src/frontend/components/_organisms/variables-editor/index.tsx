@@ -100,7 +100,7 @@ type ActionTileProps = ComponentPropsWithoutRef<'button'> & {
   on?: boolean
 }
 
-/** A tab-bar action in the style of the Table/Code switch: a filled tile, brand blue with a white icon when on. */
+/** Compact toolbar action; the active mode uses a restrained underline and neutral surface. */
 const ActionTile = forwardRef<HTMLButtonElement, ActionTileProps>(
   ({ label, path, on = false, className, ...rest }, ref) => (
     <button
@@ -109,7 +109,10 @@ const ActionTile = forwardRef<HTMLButtonElement, ActionTileProps>(
       aria-label={label}
       aria-pressed={on}
       className={cn(
-        'flex hover:cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40',
+        'flex h-8 w-8 items-center justify-center border-b-2 text-neutral-600 transition-colors hover:bg-neutral-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-40 dark:text-neutral-400 dark:hover:bg-neutral-900',
+        on
+          ? 'border-brand bg-neutral-50 text-neutral-900 dark:border-brand-light dark:bg-neutral-900 dark:text-white'
+          : 'border-transparent',
         className,
       )}
       {...rest}
@@ -118,15 +121,13 @@ const ActionTile = forwardRef<HTMLButtonElement, ActionTileProps>(
         viewBox='0 0 30 28'
         fill='none'
         className={cn(
-          'h-8 w-8 transition-colors ease-in-out',
-          on ? 'fill-brand' : 'fill-neutral-100 dark:fill-neutral-900',
-          className,
+          'h-4 w-4 fill-transparent transition-colors ease-in-out',
         )}
       >
         <rect width='30' height='28' fill='inherit' />
         <path
           d={path}
-          stroke={on ? 'white' : '#C8D0D9'}
+          stroke='currentColor'
           strokeWidth='1.5'
           strokeLinecap='round'
           strokeLinejoin='round'

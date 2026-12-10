@@ -597,7 +597,7 @@ export function BranchMergeView({ projectId, sourceBranch, targetParam, onBack, 
             defaultSize={20}
             minSize={12}
             maxSize={40}
-            className='overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
+            className='overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
           >
             <div className='flex h-full flex-col'>
               <div className='shrink-0 space-y-2 border-b border-neutral-200 px-3 py-2 dark:border-neutral-800'>
@@ -648,7 +648,7 @@ export function BranchMergeView({ projectId, sourceBranch, targetParam, onBack, 
           <ResizablePanel
             id='mergeContentViewer'
             order={2}
-            className='overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
+            className='overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
           >
             <div className='flex h-full flex-col'>
               {selected ? (
@@ -878,7 +878,7 @@ export function BranchMergeView({ projectId, sourceBranch, targetParam, onBack, 
               if (!isMerging) setShowMergeOptionsModal(false)
             }}
           />
-          <div className='relative w-[440px] rounded-lg border border-neutral-200 bg-white p-5 shadow-xl dark:border-neutral-700 dark:bg-neutral-900'>
+          <div className='relative w-[440px] rounded-md border border-neutral-200 bg-white p-5 shadow-md dark:border-neutral-700 dark:bg-neutral-900'>
             <h3 className='mb-2 text-sm font-semibold text-neutral-900 dark:text-neutral-100'>
               Merge {sourceBranch} into {targetBranch}?
             </h3>

@@ -304,7 +304,7 @@ describe('runAgenticLoop', () => {
       // eslint-disable-next-line @typescript-eslint/require-await
       async function* () {
         yield { type: 'content_block_delta', delta: '' }
-        throw new AIRequestError('Sign in to Autonomy Edge to use the assistant.', 401)
+        throw new AIRequestError('Sign in to use the assistant.', 401)
       },
     ]
 
@@ -312,7 +312,7 @@ describe('runAgenticLoop', () => {
 
     expect(events.at(-1)).toEqual({
       type: 'error',
-      error: 'Sign in to Autonomy Edge to use the assistant.',
+      error: 'Sign in to use the assistant.',
       status: 401,
     })
   })

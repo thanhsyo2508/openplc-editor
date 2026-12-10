@@ -58,17 +58,17 @@ const TableRow = forwardRef<
         'h-8',
         // header cell
         '[&:nth-child(2)>th:first-child]:rounded-tl-md [&:nth-child(2)>th:last-child]:rounded-tr-md [&:nth-child(2)>th]:border-t',
-        'px-4 py-2 [&:nth-child(2)>th]:border-t-neutral-500',
+        'px-4 py-2 [&:nth-child(2)>th]:border-t-neutral-300',
         // body cell
         '[&:last-child>td:first-child]:rounded-bl-md [&:last-child>td:last-child]:rounded-br-md',
-        '[&:last-child>td]:border-b-neutral-500',
-        '[&>*:first-child]:border-l-neutral-500 [&>*:last-child]:border-r-neutral-500',
+        '[&:last-child>td]:border-b-neutral-300',
+        '[&>*:first-child]:border-l-neutral-300 [&>*:last-child]:border-r-neutral-300',
         // all cells
         '[&>*:first-child]:border-l [&>*]:border-b [&>*]:border-r',
-        '[&>*]:border-neutral-300 dark:[&>*]:border-neutral-800',
+        '[&>*]:border-neutral-200 dark:[&>*]:border-neutral-800',
         className,
         {
-          '[&:first-child>td]:rounded-t-md [&:first-child>td]:border-t [&:first-child>td]:border-t-neutral-500':
+          '[&:first-child>td]:rounded-t-md [&:first-child>td]:border-t [&:first-child>td]:border-t-neutral-300':
             !tableHasHeader,
         },
       )}

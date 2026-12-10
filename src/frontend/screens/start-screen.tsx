@@ -6,6 +6,7 @@ import { DocumentationIcon } from '../assets/icons/interface/Documentation'
 import { FolderIcon } from '../assets/icons/interface/Folder'
 import { PlusIcon } from '../assets/icons/interface/Plus'
 import { StickArrowIcon } from '../assets/icons/interface/StickArrow'
+import { OpenPLCIcon } from '../assets/icons/oplc'
 import { StartAccountSection } from '../components/_features/[start]/account'
 import { CloudProjectsNotice } from '../components/_features/[start]/cloud-projects'
 import { useRecentCloudProjects } from '../components/_features/[start]/cloud-projects/use-recent-cloud-projects'
@@ -17,8 +18,7 @@ import { StartMainContent } from '../components/_templates/[start]/main-content'
 import { StartSideContent } from '../components/_templates/[start]/side-content'
 import { useOpenPLCStore } from '../store'
 
-/** Public docs on Autonomy Edge; the same page for every environment, so not derived from the API URL. */
-const DOCUMENTATION_URL = 'https://edge.autonomylogic.com/docs'
+const DOCUMENTATION_URL = 'https://openplcproject.com/'
 
 const StartScreen = () => {
   const [searchFilterValue, setSearchFilterProps] = useState<string>('')
@@ -116,17 +116,33 @@ const StartScreen = () => {
   return (
     <>
       <StartSideContent>
-        <MenuRoot>
-          <MenuSection id='1'>
-            <MenuItem onClick={() => handleCreateProject()}>
-              <PlusIcon className='stroke-white' /> New Project
+        <div className='mb-12 flex items-center gap-3 px-2'>
+          <OpenPLCIcon className='size-8 text-white' />
+          <div className='min-w-0'>
+            <div className='text-sm font-semibold tracking-tight text-white'>OpenPLC</div>
+            <div className='mt-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-neutral-500'>Editor</div>
+          </div>
+        </div>
+        <div className='mb-3 px-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-neutral-500'>
+          Workspace
+        </div>
+        <MenuRoot className='flex min-h-0 w-full max-w-none flex-1'>
+          <MenuSection id='1' className='gap-1'>
+            <MenuItem
+              onClick={handleCreateProject}
+              className='h-10 w-full rounded-md bg-brand px-3 py-2 text-[13px] font-semibold hover:bg-blue-700 focus:bg-blue-700'
+            >
+              <PlusIcon className='size-4 stroke-white' /> New project
             </MenuItem>
             <PrimitiveDropdown.Root>
               {/* `Button` does not forward a ref, and Radix anchors the menu on the ref; the div is that anchor. */}
               <PrimitiveDropdown.Trigger asChild>
-                <div className='w-fit'>
-                  <MenuItem ghosted>
-                    <FolderIcon /> Open
+                <div className='w-full'>
+                  <MenuItem
+                    ghosted
+                    className='h-10 w-full rounded-md px-3 py-2 text-[13px] font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white focus:bg-neutral-800'
+                  >
+                    <FolderIcon className='size-4 text-neutral-400' /> Open project
                   </MenuItem>
                 </div>
               </PrimitiveDropdown.Trigger>
@@ -134,36 +150,44 @@ const StartScreen = () => {
                 side='right'
                 align='start'
                 sideOffset={8}
-                className='z-[10] min-w-60 rounded-md border border-neutral-100 bg-white p-1 font-caption text-base text-black shadow-lg dark:border-neutral-800 dark:bg-neutral-900 dark:text-white'
+                className='z-[10] min-w-60 rounded-md border border-neutral-700 bg-neutral-900 p-1 font-caption text-[13px] text-neutral-100 shadow-md'
               >
                 <PrimitiveDropdown.Item
                   onSelect={() => void handleOpenProject()}
-                  className='cursor-pointer select-none rounded px-3 py-2 outline-none hover:bg-neutral-50 focus:bg-neutral-100 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800'
+                  className='cursor-pointer select-none rounded px-3 py-2 outline-none hover:bg-neutral-800 focus:bg-neutral-800'
                 >
                   Local project…
                 </PrimitiveDropdown.Item>
                 <PrimitiveDropdown.Item
                   disabled={!canOpenFromCloud}
                   onSelect={() => setOpenCloudOpen(true)}
-                  className='cursor-pointer select-none rounded px-3 py-2 outline-none hover:bg-neutral-50 focus:bg-neutral-100 data-[disabled]:cursor-default data-[disabled]:opacity-50 dark:hover:bg-neutral-800 dark:focus:bg-neutral-800'
+                  className='cursor-pointer select-none rounded px-3 py-2 outline-none hover:bg-neutral-800 focus:bg-neutral-800 data-[disabled]:cursor-default data-[disabled]:opacity-50'
                 >
-                  Autonomy Edge project…
+                  Cloud project…
                 </PrimitiveDropdown.Item>
               </PrimitiveDropdown.Content>
             </PrimitiveDropdown.Root>
-            <MenuItem ghosted onClick={handleOpenDocumentation}>
+            <MenuItem
+              ghosted
+              onClick={handleOpenDocumentation}
+              className='h-10 w-full rounded-md px-3 py-2 text-[13px] font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white focus:bg-neutral-800'
+            >
               {/* `shrink-0`: this label is the longest in the menu, and a flex row squeezed the icon to zero width. */}
-              <DocumentationIcon className='shrink-0' /> Documentation
+              <DocumentationIcon className='size-4 shrink-0 text-neutral-400' /> Documentation
             </MenuItem>
             {/* Above the divider with the actions; the account is not on the way out. */}
             <StartAccountSection />
           </MenuSection>
           {capabilities.isNativeApplication && (
             <>
-              <MenuDivider />
-              <MenuSection id='2'>
-                <MenuItem onClick={handleExitAppRequest} ghosted>
-                  <StickArrowIcon className='rotate-180 stroke-brand' /> Exit
+              <MenuDivider className='my-5 w-full border-neutral-800' />
+              <MenuSection id='2' className='mt-auto'>
+                <MenuItem
+                  onClick={handleExitAppRequest}
+                  ghosted
+                  className='h-10 w-full rounded-md px-3 py-2 text-[13px] font-medium text-neutral-400 hover:bg-neutral-800 hover:text-white focus:bg-neutral-800'
+                >
+                  <StickArrowIcon className='size-4 rotate-180 stroke-current' /> Exit
                 </MenuItem>
               </MenuSection>
             </>
@@ -171,6 +195,18 @@ const StartScreen = () => {
         </MenuRoot>
       </StartSideContent>
       <StartMainContent>
+        <header className='mb-8 flex shrink-0 items-end justify-between border-b border-neutral-200 pb-6 dark:border-neutral-800'>
+          <div>
+            <p className='mb-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-brand'>Projects</p>
+            <h1 className='text-[26px] font-semibold tracking-tight text-neutral-900 dark:text-white'>
+              Your workspace
+            </h1>
+            <p className='mt-1 text-[13px] text-neutral-500 dark:text-neutral-400'>
+              Open a recent PLC project or start a new one.
+            </p>
+          </div>
+          <span className='pb-1 text-[11px] text-neutral-400'>OpenPLC Editor</span>
+        </header>
         <ProjectFilterBar setSearchFilterValue={searchFilter} setOrderBy={setOrderBy} />
         <CloudProjectsNotice cloud={cloud} onSignedIn={reloadCloud} />
         <DisplayRecentProjects

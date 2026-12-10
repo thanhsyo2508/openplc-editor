@@ -110,7 +110,7 @@ async function renewNow(): Promise<boolean> {
 
   if (response.status < 200 || response.status >= 300) {
     // Says nothing about the token's validity, so it is kept.
-    throw new Error(`Autonomy Edge could not renew the session (answered ${response.status}).`)
+    throw new Error(`Could not renew the session (status ${response.status}).`)
   }
 
   return adoptTokens(parseJsonBodyAs(response.body, RefreshResponseSchema)?.data ?? {})

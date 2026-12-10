@@ -50,7 +50,7 @@ export interface PlatformPorts {
   /** Poll modular-coupler diagnostics (status word + per-module status byte). */
   ethercatDiagnostics?: EtherCATDiagnosticsPort
   ai?: AIPort
-  // Gate on `capabilities.hasEdgeAccount`, not on presence: autonomy-node has no Edge account API.
+  // Gate on `capabilities.hasEdgeAccount`, not on presence: some builds have no cloud account API.
   edgeAccount?: EdgeAccountPort
   editSession?: EditSessionPort
   // Desktop only: the notice that a newer editor is out. Absent on web.

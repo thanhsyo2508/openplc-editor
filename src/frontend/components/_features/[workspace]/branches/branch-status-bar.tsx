@@ -213,11 +213,11 @@ export function BranchStatusBar({ projectId, onBranchSwitch }: BranchStatusBarPr
 
   return (
     <>
-      <div className='flex h-6 w-full shrink-0 items-center bg-brand-dark px-2 dark:bg-neutral-950'>
+      <div className='flex h-6 w-full shrink-0 items-center border-t border-neutral-800 bg-neutral-950 px-2'>
         <button
           ref={branchButtonRef}
           onClick={() => setShowSwitcher(true)}
-          className='flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs text-white transition-colors hover:bg-brand-medium-dark dark:text-neutral-400 dark:hover:bg-neutral-900'
+          className='flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-xs text-white transition-colors hover:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900'
           title='Switch branch'
         >
           <svg className='h-3.5 w-3.5' viewBox='0 0 16 16' fill='currentColor'>

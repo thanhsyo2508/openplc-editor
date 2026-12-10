@@ -175,9 +175,10 @@ const Tab = (props: ITabProps) => {
       role='tab'
       draggable
       className={cn(
-        currentTab ? '' : 'border-r border-neutral-300 opacity-[35%]',
-        'aria-[current=page]:dark:bg-brand-dark',
-        'group relative flex h-[30px] min-w-0 max-w-[160px] flex-1 cursor-pointer items-center justify-between overflow-hidden bg-neutral-100 text-start font-display text-xs font-normal text-neutral-1000 dark:bg-neutral-800 dark:text-white',
+        currentTab
+          ? 'bg-white text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100'
+          : 'border-r border-neutral-200 bg-neutral-100 text-neutral-500 hover:text-neutral-800 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100',
+        'group relative flex h-[30px] min-w-0 max-w-[180px] flex-1 cursor-pointer items-center justify-between overflow-hidden text-start font-caption text-xs font-medium',
       )}
       aria-current={currentTab ? 'page' : undefined}
       {...res}

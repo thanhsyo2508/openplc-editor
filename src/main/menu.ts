@@ -577,7 +577,7 @@ export default class MenuBuilder {
         },
         {
           label: i18n.t('menu:help.submenu.documentation'),
-          click: () => void this.handleOpenExternalLink('https://edge.autonomylogic.com/docs'),
+          click: () => void this.handleOpenExternalLink('https://openplcproject.com/'),
         },
         {
           label: i18n.t('menu:help.submenu.about'),
@@ -884,7 +884,7 @@ export default class MenuBuilder {
           },
           {
             label: i18n.t('menu:help.submenu.documentation'),
-            click: () => void this.handleOpenExternalLink('https://edge.autonomylogic.com/docs'),
+            click: () => void this.handleOpenExternalLink('https://openplcproject.com/'),
           },
           {
             label: i18n.t('menu:help.submenu.about'),

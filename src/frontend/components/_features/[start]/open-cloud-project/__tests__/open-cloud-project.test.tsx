@@ -1,5 +1,5 @@
 /**
- * The Open → Autonomy Edge dialog: browse the folder tree, pick a project, open it.
+ * The cloud project dialog: browse the folder tree, pick a project, open it.
  *
  * Driven through `PlatformProvider` with stub ports and the real store, like the
  * start-screen tests, so the file runs unchanged under jest and vitest.
@@ -56,7 +56,7 @@ const PROJECTS_BY_FOLDER: Record<string, CloudProjectsResult> = {
 let foldersAnswer: CloudFoldersResult = FOLDERS
 /** Every project id the dialog tried to open, in order. */
 const openedIds: string[] = []
-let openAnswer: ProjectResponse = { success: false, error: { title: 'x', description: 'Autonomy Edge answered 500.' } }
+let openAnswer: ProjectResponse = { success: false, error: { title: 'x', description: 'Cloud service returned status 500.' } }
 
 const projectPort = stubPort<ProjectPort>({
   listCloudFolders: () => Promise.resolve(foldersAnswer),
@@ -121,7 +121,7 @@ beforeEach(() => {
   foldersAnswer = FOLDERS
   openedIds.length = 0
   closeRequests = 0
-  openAnswer = { success: false, error: { title: 'x', description: 'Autonomy Edge answered 500.' } }
+  openAnswer = { success: false, error: { title: 'x', description: 'Cloud service returned status 500.' } }
 })
 
 describe('browsing', () => {
@@ -166,7 +166,7 @@ describe('opening', () => {
 
     await userEvent.click(await screen.findByText('Pump Station'))
 
-    await waitFor(() => expect(lastToast()?.description).toBe('Autonomy Edge answered 500.'))
+    await waitFor(() => expect(lastToast()?.description).toBe('Cloud service returned status 500.'))
     expect(closeRequests).toBe(0)
   })
 

@@ -498,7 +498,7 @@ export function isLibraryProject(meta: { type: 'plc-project' | 'plc-library' } |
   return meta?.type === 'plc-library'
 }
 
-/** True when the identifier names a project on Autonomy Edge rather than a file on this machine. */
+/** True when the identifier names a cloud project rather than a file on this machine. */
 export function isRemoteProjectPath(identifier: string): boolean {
   if (identifier.length === 0) {
     return false

@@ -209,7 +209,7 @@ const ConsoleFilters = memo(() => {
           {showExportMenu && (
             <div
               ref={exportMenuRef}
-              className='fixed z-[9999] w-32 rounded-lg border border-neutral-100 bg-white py-1 shadow-lg dark:border-brand-medium-dark dark:bg-neutral-950'
+              className='fixed z-[9999] w-32 rounded-md border border-neutral-200 bg-white py-1 shadow-md dark:border-neutral-800 dark:bg-neutral-950'
               style={{ top: exportPosition.top, right: exportPosition.right }}
             >
               {(['txt', 'csv', 'json'] as ExportFormat[]).map((format) => (
@@ -251,7 +251,7 @@ const ConsoleFilters = memo(() => {
       {isExpanded && (
         <div
           ref={panelRef}
-          className='fixed z-[9999] max-h-[400px] w-80 overflow-y-auto rounded-lg border border-neutral-100 bg-white p-3 shadow-lg dark:border-brand-medium-dark dark:bg-neutral-950'
+          className='fixed z-[9999] max-h-[400px] w-80 overflow-y-auto rounded-md border border-neutral-200 bg-white p-3 shadow-md dark:border-neutral-800 dark:bg-neutral-950'
           style={{ bottom: panelPosition.bottom, right: panelPosition.right }}
         >
           <div className='flex flex-col gap-3'>
@@ -328,7 +328,7 @@ const ConsoleFilters = memo(() => {
 
                   {/* Format Dropdown Menu */}
                   {showFormatMenu && (
-                    <div className='absolute bottom-full right-0 z-50 mb-1 w-40 rounded-lg border border-neutral-100 bg-white py-1 shadow-lg dark:border-brand-medium-dark dark:bg-neutral-950'>
+                    <div className='absolute bottom-full right-0 z-50 mb-1 w-40 rounded-md border border-neutral-200 bg-white py-1 shadow-md dark:border-neutral-800 dark:bg-neutral-950'>
                       {formatOptions.map((option) => (
                         <button
                           key={option.value}

@@ -133,7 +133,7 @@ describe('the strings that name the parent entity', () => {
     listOrchestrators.mockResolvedValue([])
     render(<OrchestratorsList />)
     await waitFor(() => expect(screen.getByText('No Edge Devices found.')).toBeTruthy())
-    expect(screen.getByText('Register an Edge Device in the Autonomy Edge platform to see it here.')).toBeTruthy()
+    expect(screen.getByText('Register an edge device in your cloud workspace to see it here.')).toBeTruthy()
   })
 
   it('names the parent when the list fails to load', async () => {

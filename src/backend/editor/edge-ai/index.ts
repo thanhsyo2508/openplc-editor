@@ -1,4 +1,4 @@
-// Proxy onto Autonomy Edge's AI routes from the main process: the renderer never holds the access token.
+// Proxy onto the cloud AI routes from the main process: the renderer never holds the access token.
 // Failures are plain `{ kind }` data — a thrown class instance loses its prototype crossing IPC.
 
 import { z } from 'zod'
@@ -16,7 +16,7 @@ export type EdgeAiFailure =
   | { kind: 'billing'; status: number; message: string; billing: BillingErrorPayload }
   | { kind: 'http'; status: number; message: string }
 
-const SIGNED_OUT: EdgeAiFailure = { kind: 'signed-out', message: 'Sign in to Autonomy Edge to use the assistant.' }
+const SIGNED_OUT: EdgeAiFailure = { kind: 'signed-out', message: 'Sign in to use the assistant.' }
 
 export type EdgeAiResult<T> = { ok: true; data: T } | { ok: false; failure: EdgeAiFailure }
 
@@ -136,7 +136,7 @@ function messageFromBody(body: string, status: number): string {
     return raw
   }
 
-  return `Autonomy Edge answered ${status}.`
+  return `Cloud service returned status ${status}.`
 }
 
 /** The CreditGuard refusal. Per-field `.catch`: failing the whole parse would cost the user the modal. */
@@ -219,7 +219,7 @@ async function call<Schema extends z.ZodTypeAny>(
   if (!envelope || envelope.data === undefined) {
     return {
       ok: false,
-      failure: { kind: 'http', status, message: 'Autonomy Edge returned an unreadable response.' },
+      failure: { kind: 'http', status, message: 'Cloud service returned an unreadable response.' },
     }
   }
 

@@ -31,7 +31,7 @@ function describe(update: ShownUpdate): { message: string; action: string | null
 
 /**
  * The thin bar across the top of the window that says a newer editor is out,
- * like Autonomy Edge's. Update downloads the installer and opens it; the X
+ * like other desktop applications. Update downloads the installer and opens it; the X
  * hides the bar until the editor is opened again.
  */
 export function UpdateBanner({ update, onUpdate, onDismiss, className }: UpdateBannerProps) {

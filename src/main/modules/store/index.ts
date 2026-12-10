@@ -61,6 +61,45 @@ export const store = new Store<TStoreType>({
       },
       required: ['refreshToken'],
     },
+    openai_compatible_ai: {
+      type: 'object',
+      properties: {
+        baseUrl: { type: 'string' },
+        model: { type: 'string' },
+        encryptedApiKey: { type: 'string' },
+        enabled: { type: 'boolean' },
+      },
+      required: ['baseUrl', 'model', 'encryptedApiKey', 'enabled'],
+    },
+    ai_conversations: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          id: { type: 'string' },
+          projectId: { type: 'string' },
+          title: { type: 'string' },
+          updatedAt: { type: 'string' },
+          messages: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                id: { type: 'string' },
+                role: { type: 'string', enum: ['user', 'assistant'] },
+                content: {},
+                createdAt: { type: 'string' },
+                rating: { type: 'string', enum: ['up', 'down'] },
+              },
+              required: ['id', 'role', 'content', 'createdAt'],
+            },
+          },
+        },
+        required: ['id', 'title', 'updatedAt', 'messages'],
+      },
+      default: [],
+    },
+    simulator_test_runs: { type: 'array', items: {}, default: [] },
     auto_update_check: {
       type: 'boolean',
     },
@@ -76,6 +115,8 @@ export const store = new Store<TStoreType>({
         y: 0,
       },
     },
+    ai_conversations: [],
+    simulator_test_runs: [],
     auto_update_check: true,
   },
 })

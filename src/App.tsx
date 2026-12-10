@@ -74,7 +74,9 @@ editorPorts.library.onLibrariesChanged(() => hydrateLibraries())
 // A provider sign-in finishes in the system browser and lands in the main
 // process; this is how the account hook hears about it without waiting for
 // the window to regain focus. Outside React for the same reason as above.
-listenForProviderSignIns()
+if (editorPorts.capabilities.hasEdgeAccount) {
+  listenForProviderSignIns()
+}
 
 // Fetch the VPP catalog once, now, so a build can tell the user a newer
 // package exists without waiting on the network to find out. Nothing awaits

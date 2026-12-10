@@ -56,7 +56,7 @@ const ProjectModal = ({ isOpen }: { isOpen: boolean }) => {
   const renderStep = () => {
     switch (currentStep) {
       case 1:
-        return <Step1 onClose={handleClose} onNext={handleNext} />
+        return <Step1 totalSteps={totalSteps} onClose={handleClose} onNext={handleNext} />
       case 2:
         return (
           <Step2
@@ -76,8 +76,8 @@ const ProjectModal = ({ isOpen }: { isOpen: boolean }) => {
 
   return (
     <Modal open={isOpen} onOpenChange={(open) => onOpenChange('create-project', open)}>
-      <ModalContent onClose={handleClose} className='flex h-[400px] flex-col justify-between p-6'>
-        <ModalTitle className='absolute -top-10 opacity-0' />
+      <ModalContent onClose={handleClose} className='flex h-[420px] flex-col justify-between gap-4 p-6'>
+        <ModalTitle className='text-base font-semibold'>Create project</ModalTitle>
         {renderStep()}
       </ModalContent>
     </Modal>

@@ -2,6 +2,7 @@ import { Edge, Node } from '@xyflow/react'
 
 import type { PLCVariable } from '../../../../../middleware/shared/ports/types'
 import {
+  buildEdge,
   EMPTY_LABEL_SOURCE,
   type LadderLabelSource,
   relayoutRung,
@@ -15,8 +16,8 @@ import type {
   BlockNodeData,
   BlockVariant,
   LadderBlockConnectedVariables,
+  ParallelNode,
 } from '../../../../components/_atoms/graphical-editor/ladder/utils/types'
-import { connectNodes } from '../../../../components/_molecules/graphical-editor/ladder/rung/ladder-utils/edges'
 import { getLiteralType } from '../../../../utils/keywords'
 import { newGraphicalEditorNodeID } from '../../../../utils/new-graphical-editor-node-id'
 import { validateVariableType } from '../../../../utils/PLC/validate-variable-type'
@@ -43,8 +44,10 @@ export type BlockElementSpec = {
   instanceName?: string
   pins?: BlockPinBinding[]
 }
-/** Phase 1 vocabulary — `parallel` elements are Phase 2 (see AI_LADDER_GENERATION_PLAN.md). */
-export type LadderElementSpec = ContactElementSpec | CoilElementSpec | BlockElementSpec
+/** A branch path is currently linear; nested parallel groups are intentionally excluded. */
+export type LadderLinearElementSpec = ContactElementSpec | CoilElementSpec | BlockElementSpec
+export type ParallelElementSpec = { kind: 'parallel'; branches: [LadderLinearElementSpec[], LadderLinearElementSpec[]] }
+export type LadderElementSpec = LadderLinearElementSpec | ParallelElementSpec
 
 export type RungSpec = {
   comment?: string
@@ -175,41 +178,19 @@ export function buildRungFromSpec(
   const { leftRail, rightRail } = buildRailNodes(rungId, defaultBounds)
 
   const nodes: Node[] = [{ ...leftRail, selected: false }]
-  let edges: Edge[] = [
-    {
-      id: `e_${leftRail.id}_${rightRail.id}`,
-      source: leftRail.id,
-      target: rightRail.id,
-      sourceHandle: leftRail.data.handles[0].id,
-      targetHandle: rightRail.data.handles[0].id,
-      type: 'smoothstep',
-    },
-  ]
-  let previousNodeId: string = leftRail.id
-
-  const wireNext = (node: Node) => {
-    nodes.push(node)
-    const rungSoFar: RungLadderState = {
-      id: rungId,
-      comment: spec.comment ?? '',
-      defaultBounds,
-      reactFlowViewport: defaultBounds,
-      selectedNodes: [],
-      nodes: [...nodes, rightRail],
-      edges,
-    }
-    edges = connectNodes(rungSoFar, previousNodeId, node.id, 'serial')
-    previousNodeId = node.id
+  const edges: Edge[] = []
+  let previousNode: Node = leftRail
+  let previousHandle = leftRail.data.outputConnector?.id
+  const connect = (source: Node, sourceHandle: string | undefined, target: Node, targetHandle: string | undefined) => {
+    edges.push(buildEdge(source.id, target.id, { sourceHandle, targetHandle }))
   }
 
-  spec.elements.forEach((element, index) => {
-    const elementNumber = index + 1
-
+  const buildElement = (element: LadderLinearElementSpec, elementNumber: number): Node | undefined => {
     if (element.kind === 'contact' || element.kind === 'coil') {
       const variable = findVariable(variables, element.variable)
       if (!variable) {
         errors.push(`Element ${elementNumber}: variable "${element.variable}" not found`)
-        return
+        return undefined
       }
       const id = newGraphicalEditorNodeID(element.kind.toUpperCase())
       const built =
@@ -223,14 +204,13 @@ export function buildRungFromSpec(
               variant: element.variant ?? 'default',
             })
           : nodesBuilder.coil({ id, posX: 0, posY: 0, handleX: 0, handleY: 0, variant: element.variant ?? 'default' })
-      wireNext({ ...built, selected: false, data: { ...built.data, variable } })
-      return
+      return { ...built, selected: false, data: { ...built.data, variable } }
     }
 
     const blockVariant = resolveBlock(element.blockType)
     if (!blockVariant) {
       errors.push(`Element ${elementNumber}: block type "${element.blockType}" not found`)
-      return
+      return undefined
     }
 
     let instanceVariable: PLCVariable | undefined
@@ -239,12 +219,12 @@ export function buildRungFromSpec(
         errors.push(
           `Element ${elementNumber}: block type "${element.blockType}" is a function block and requires "instanceName"`,
         )
-        return
+        return undefined
       }
       instanceVariable = findVariable(variables, element.instanceName)
       if (!instanceVariable) {
         errors.push(`Element ${elementNumber}: instance variable "${element.instanceName}" not found`)
-        return
+        return undefined
       }
     }
 
@@ -266,14 +246,68 @@ export function buildRungFromSpec(
       elementNumber,
       errors,
     )
-    wireNext({
+    return {
       ...built,
       selected: false,
       data: { ...built.data, variable: instanceVariable ?? built.data.variable, connectedVariables },
+    }
+  }
+
+  spec.elements.forEach((element, index) => {
+    const elementNumber = index + 1
+    if (element.kind !== 'parallel') {
+      const node = buildElement(element, elementNumber)
+      if (node) {
+        nodes.push(node)
+        connect(previousNode, previousHandle, node, (node.data as BasicNodeData).inputConnector?.id)
+        previousNode = node
+        previousHandle = (node.data as BasicNodeData).outputConnector?.id
+      }
+      return
+    }
+
+    if (
+      !Array.isArray(element.branches) ||
+      element.branches.length !== 2 ||
+      element.branches.some((branch) => !Array.isArray(branch) || branch.length === 0)
+    ) {
+      errors.push(`Element ${elementNumber}: parallel requires exactly two non-empty branches`)
+      return
+    }
+
+    const open = nodesBuilder.parallel({
+      id: newGraphicalEditorNodeID('PARALLEL_OPEN'), type: 'open', posX: 0, posY: 0, handleX: 0, handleY: 0,
     })
+    const close = nodesBuilder.parallel({
+      id: newGraphicalEditorNodeID('PARALLEL_CLOSE'), type: 'close', posX: 0, posY: 0, handleX: 0, handleY: 0,
+    })
+    open.data.parallelCloseReference = close.id
+    close.data.parallelOpenReference = open.id
+    nodes.push(open)
+    connect(previousNode, previousHandle, open, open.data.inputConnector?.id)
+
+    element.branches.forEach((branch, branchIndex) => {
+      let branchPrevious: Node = open
+      let branchHandle = branchIndex === 0 ? open.data.outputConnector?.id : open.data.parallelOutputConnector?.id
+      const closeHandle = branchIndex === 0 ? close.data.inputConnector?.id : close.data.parallelInputConnector?.id
+      branch.forEach((branchElement, branchIndexInPath) => {
+        const node = buildElement(branchElement, elementNumber + branchIndexInPath + 1)
+        if (!node) return
+        nodes.push(node)
+        connect(branchPrevious, branchHandle, node, (node.data as BasicNodeData).inputConnector?.id)
+        branchPrevious = node
+        branchHandle = (node.data as BasicNodeData).outputConnector?.id
+      })
+      connect(branchPrevious, branchHandle, close, closeHandle)
+    })
+
+    nodes.push(close)
+    previousNode = close
+    previousHandle = close.data.outputConnector?.id
   })
 
   nodes.push({ ...rightRail, selected: false })
+  connect(previousNode, previousHandle, rightRail, rightRail.data.inputConnector?.id)
 
   if (errors.length > 0) return { ok: false, errors }
 
@@ -327,28 +361,59 @@ export function rungToSpec(rung: RungLadderState): RungSpec {
     if (!node || node.id.startsWith('right-rail')) break
 
     if (node.type === 'parallel') {
+      const open = node as Node<ParallelNode['data']>
+      const close = rung.nodes.find((candidate) => candidate.id === open.data.parallelCloseReference) as
+        | Node<ParallelNode['data']>
+        | undefined
+      if (open.data.type !== 'open' || !close || close.data.type !== 'close') {
+        truncated = true
+        break
+      }
+
+      const readBranch = (sourceHandle: string | undefined, targetHandle: string | undefined) => {
+        const branch: LadderLinearElementSpec[] = []
+        const branchNodeIds: string[] = []
+        let sourceId = open.id
+        let handle = sourceHandle
+        while (true) {
+          const branchEdge = rung.edges.find((candidate) => candidate.source === sourceId && candidate.sourceHandle === handle)
+          if (!branchEdge) return undefined
+          if (branchEdge.target === close.id) {
+            return branchEdge.targetHandle === targetHandle ? { branch, nodeIds: branchNodeIds } : undefined
+          }
+          const branchNode = rung.nodes.find((candidate) => candidate.id === branchEdge.target)
+          if (!branchNode || branchNode.type === 'parallel') return undefined
+          const branchElement = nodeToLinearElement(branchNode)
+          if (!branchElement) return undefined
+          branch.push(branchElement)
+          branchNodeIds.push(branchNode.id)
+          sourceId = branchNode.id
+          handle = (branchNode.data as BasicNodeData).outputConnector?.id
+        }
+      }
+
+      const mainBranch = readBranch(open.data.outputConnector?.id, close.data.inputConnector?.id)
+      const alternateBranch = readBranch(open.data.parallelOutputConnector?.id, close.data.parallelInputConnector?.id)
+      if (!mainBranch?.branch.length || !alternateBranch?.branch.length) {
+        truncated = true
+        break
+      }
+      visited.add(open.id)
+      visited.add(close.id)
+      mainBranch.nodeIds.forEach((id) => visited.add(id))
+      alternateBranch.nodeIds.forEach((id) => visited.add(id))
+      elements.push({ kind: 'parallel', branches: [mainBranch.branch, alternateBranch.branch] })
+      currentId = close.id
+      currentOutputHandle = close.data.outputConnector?.id
+      continue
+    }
+
+    const element = nodeToLinearElement(node)
+    if (!element) {
       truncated = true
       break
     }
-
-    if (node.type === 'contact') {
-      const data = node.data as BasicNodeData & { variant?: LadderContactVariant }
-      elements.push({ kind: 'contact', variable: data.variable.name, variant: data.variant ?? 'default' })
-    } else if (node.type === 'coil') {
-      const data = node.data as BasicNodeData & { variant?: LadderCoilVariant }
-      elements.push({ kind: 'coil', variable: data.variable.name, variant: data.variant ?? 'default' })
-    } else if (node.type === 'block') {
-      const data = node.data as BlockNodeData<BlockVariant>
-      const pins: BlockPinBinding[] = (data.connectedVariables ?? []).flatMap((cv) =>
-        cv.variable?.name ? [{ pin: cv.handleId, variable: cv.variable.name }] : [],
-      )
-      elements.push({
-        kind: 'block',
-        blockType: data.variant.name,
-        ...(data.variable?.name ? { instanceName: data.variable.name } : {}),
-        ...(pins.length > 0 ? { pins } : {}),
-      })
-    }
+    elements.push(element)
 
     visited.add(node.id)
     currentId = node.id
@@ -361,4 +426,28 @@ export function rungToSpec(rung: RungLadderState): RungSpec {
   if (offSpine) truncated = true
 
   return { comment: rung.comment, elements, ...(truncated ? { truncated: true as const } : {}) }
+}
+
+function nodeToLinearElement(node: Node): LadderLinearElementSpec | undefined {
+  if (node.type === 'contact') {
+    const data = node.data as BasicNodeData & { variant?: LadderContactVariant }
+    return { kind: 'contact', variable: data.variable.name, variant: data.variant ?? 'default' }
+  }
+  if (node.type === 'coil') {
+    const data = node.data as BasicNodeData & { variant?: LadderCoilVariant }
+    return { kind: 'coil', variable: data.variable.name, variant: data.variant ?? 'default' }
+  }
+  if (node.type === 'block') {
+    const data = node.data as BlockNodeData<BlockVariant>
+    const pins: BlockPinBinding[] = (data.connectedVariables ?? []).flatMap((cv) =>
+      cv.variable?.name ? [{ pin: cv.handleId, variable: cv.variable.name }] : [],
+    )
+    return {
+      kind: 'block',
+      blockType: data.variant.name,
+      ...(data.variable?.name ? { instanceName: data.variable.name } : {}),
+      ...(pins.length > 0 ? { pins } : {}),
+    }
+  }
+  return undefined
 }

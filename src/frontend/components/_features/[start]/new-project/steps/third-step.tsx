@@ -52,26 +52,26 @@ const Step3 = ({ onPrev, onFinish, onClose }: { onPrev: () => void; onFinish: ()
 
   return (
     <>
-      <div className='relative flex select-none items-center justify-center pt-2'>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-blue-500 font-bold text-white'>
+      <div role='group' aria-label='Step 3 of 3' className='relative flex select-none items-center justify-center pb-6 pt-2'>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           1
         </div>
-        <div className='h-[2px] w-12 bg-blue-300'></div>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-blue-500 font-bold text-white'>
+        <div className='h-px w-12 bg-brand'></div>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           2
         </div>
-        <div className='h-[2px] w-12 bg-blue-300'></div>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-white text-blue-500 dark:bg-neutral-950'>
+        <div className='h-px w-12 bg-brand'></div>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           3
         </div>
       </div>
 
       <form onSubmit={handleSubmit(handleFormSubmit)} className='flex flex-grow flex-col justify-between'>
         <div className=' flex flex-col items-center justify-center'>
-          <h2 className=' select-none text-center text-lg font-semibold text-neutral-900 dark:text-white'>
-            Choose the language for the base program:
+          <h2 className='select-none text-left text-[13px] font-semibold text-neutral-800 dark:text-neutral-200'>
+            Base program language
           </h2>
-          <div id='pou-language-form-container' className='flex w-full max-w-sm flex-col items-center rounded-md  p-4 '>
+          <div id='pou-language-form-container' className='flex w-full flex-col items-start py-2'>
             <Controller
               name='language'
               control={control}
@@ -83,10 +83,10 @@ const Step3 = ({ onPrev, onFinish, onClose }: { onPrev: () => void; onFinish: ()
                       withIndicator
                       aria-label='pou-language'
                       placeholder='Select a language'
-                      className='flex h-[40px] w-64 items-center justify-between gap-2 rounded-md border border-neutral-300 bg-white px-3 py-2 font-medium text-neutral-700 shadow-sm outline-none transition-colors duration-200 ease-in-out hover:border-neutral-400 dark:border-neutral-600 dark:bg-neutral-900 dark:text-neutral-300'
+                      className='flex h-9 w-full items-center justify-between gap-2 rounded-sm border border-neutral-300 bg-white px-2.5 py-2 text-[13px] font-medium text-neutral-700 outline-none transition-colors hover:border-neutral-400 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300'
                     />
                     <SelectContent
-                      className='z-50 w-64 rounded-md bg-white shadow-lg dark:bg-neutral-900'
+                      className='z-50 w-[--radix-select-trigger-width] rounded-sm border border-neutral-200 bg-white shadow-lg dark:border-neutral-700 dark:bg-neutral-900'
                       position='popper'
                       align='center'
                       side='bottom'
@@ -118,18 +118,18 @@ const Step3 = ({ onPrev, onFinish, onClose }: { onPrev: () => void; onFinish: ()
         </div>
 
         <div className='flex flex-col items-center justify-between gap-1'>
-          <h2 className='select-none text-center text-lg font-semibold text-neutral-1000 dark:text-white'>
-            Define the time for the cyclic task:
+          <h2 className='select-none text-left text-[13px] font-semibold text-neutral-800 dark:text-neutral-200'>
+            Cyclic task period
           </h2>
           <button
             type='button'
             className={cn(
-              'group flex h-10 w-64 cursor-pointer items-center justify-center rounded-md border border-gray-300 p-2 hover:bg-gray-300 active:bg-gray-400',
+              'group flex h-9 w-full cursor-pointer items-center gap-2 rounded-sm border border-neutral-300 px-2.5 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-neutral-900',
             )}
             onClick={() => setModalOpen(true)}
           >
-            <TimerIcon className='mr-2 mt-2' />
-            <span className='text-sm font-medium text-gray-400 group-hover:text-neutral-1000 dark:text-white'>
+            <TimerIcon className='size-4 text-neutral-400 group-hover:text-brand' />
+            <span className='text-[13px] font-medium text-neutral-700 group-hover:text-neutral-950 dark:text-neutral-200 dark:group-hover:text-white'>
               {intervalValue}
             </span>
           </button>
@@ -145,11 +145,11 @@ const Step3 = ({ onPrev, onFinish, onClose }: { onPrev: () => void; onFinish: ()
           )}
         </div>
 
-        <div className='mt-4 flex flex-row justify-center space-x-4'>
+        <div className='mt-4 flex flex-row justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800'>
           <button
             type='button'
             className={cn(
-              'h-8 w-52 items-center rounded-lg bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100',
+              'h-9 w-28 items-center rounded-sm border border-neutral-300 bg-white text-center text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800',
             )}
             onClick={onPrev}
           >
@@ -157,7 +157,7 @@ const Step3 = ({ onPrev, onFinish, onClose }: { onPrev: () => void; onFinish: ()
           </button>
           <button
             type='submit'
-            className={cn('h-8 w-52 items-center rounded-lg bg-blue-500 text-center font-medium text-white', {
+            className={cn('h-9 w-28 items-center rounded-sm bg-brand text-center text-xs font-semibold text-white hover:bg-blue-700', {
               'cursor-not-allowed opacity-50': !language,
             })}
             disabled={!language}

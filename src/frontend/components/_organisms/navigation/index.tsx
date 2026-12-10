@@ -6,7 +6,7 @@ export const EDITOR_ACTIONS_SLOT_ID = 'editor-tab-actions'
 
 const Navigation = () => {
   return (
-    <div className='h-[70px] w-full overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-850 dark:bg-neutral-950'>
+    <div className='h-16 w-full shrink-0 overflow-hidden border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'>
       <div className='flex items-start'>
         <div className='min-w-0 flex-1'>
           <Tabs />

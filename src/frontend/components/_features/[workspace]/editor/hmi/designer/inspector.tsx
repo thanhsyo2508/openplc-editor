@@ -412,11 +412,11 @@ export function PropertiesCard(props: {
   })()
   return (
     <div
-      className='absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] w-64 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-[0_8px_24px_rgba(1,30,75,0.14)] dark:border-neutral-850 dark:bg-neutral-950'
+      className='absolute right-3 top-3 z-10 flex max-h-[calc(100%-24px)] w-64 flex-col overflow-hidden rounded-md border border-neutral-200 bg-white shadow-md dark:border-neutral-850 dark:bg-neutral-950'
       data-testid='hmi-inspector'
       onPointerDown={(e) => e.stopPropagation()}
     >
-      <div className='flex shrink-0 items-center gap-2 bg-neutral-50 px-3 py-2 dark:bg-neutral-900'>
+      <div className='flex shrink-0 items-center gap-2 border-b border-neutral-100 bg-neutral-50 px-3 py-2 dark:border-neutral-850 dark:bg-neutral-900'>
         <NameField
           value={element.name}
           disabled={props.locked || element.locked !== undefined}

@@ -11,7 +11,7 @@ const MinimizeButton = () => {
   return (
     <WindowControlButton
       id='minimize-button'
-      className='hover:bg-[#021633] hover:dark:bg-neutral-850'
+      className='hover:bg-neutral-700 hover:dark:bg-neutral-800'
       onClick={() => windowPort.minimize()}
     >
       <MinimizeIcon />
@@ -27,7 +27,7 @@ const MaximizeButton = () => {
   return (
     <WindowControlButton
       id='maximize-button'
-      className='hover:bg-[#021633] hover:dark:bg-neutral-850'
+      className='hover:bg-neutral-700 hover:dark:bg-neutral-800'
       onClick={() => windowPort.maximize()}
     >
       {systemConfigs.isWindowMaximized ? <ExitMaximizeIcon /> : <MaximizeIcon />}

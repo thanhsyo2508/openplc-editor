@@ -1,4 +1,4 @@
-/** Whether the assistant may talk to Autonomy Edge, and how a refused request changes that. */
+/** Whether the assistant may use the cloud service, and how a refused request changes that. */
 
 import { useCallback, useEffect, useState } from 'react'
 
@@ -11,6 +11,7 @@ const SIGN_IN_STATUS = 401
 
 export interface AssistantAccess {
   needsSignIn: boolean
+  usingCustomProvider: boolean
   /** The account is known good (or the build has none), so reads that need a session may run. */
   ready: boolean
   reason: 'expired' | 'signed-out'
@@ -24,6 +25,29 @@ export function useAssistantAccess(capabilities: PlatformCapabilities, account?:
   const gated = capabilities.hasEdgeAccount && account !== undefined
   const { status, signedOutReason, refresh } = useEdgeAccount(gated, account)
   const [refused, setRefused] = useState(false)
+  const [providerLoaded, setProviderLoaded] = useState(false)
+  const [usingCustomProvider, setUsingCustomProvider] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    const onProviderUpdated = (event: Event) => {
+      setUsingCustomProvider((event as CustomEvent<boolean>).detail === true)
+    }
+    window.addEventListener('ai-provider-updated', onProviderUpdated)
+    void window.bridge
+      .aiProviderGet()
+      .then((result) => {
+        if (active && result.ok) setUsingCustomProvider(result.data.enabled)
+      })
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setProviderLoaded(true)
+      })
+    return () => {
+      active = false
+      window.removeEventListener('ai-provider-updated', onProviderUpdated)
+    }
+  }, [])
 
   useEffect(() => {
     if (status === 'signed-in') {
@@ -33,7 +57,7 @@ export function useAssistantAccess(capabilities: PlatformCapabilities, account?:
 
   const noteRefusal = useCallback(
     (httpStatus: number | undefined): boolean => {
-      if (!gated || httpStatus !== SIGN_IN_STATUS) {
+      if (!gated || usingCustomProvider || httpStatus !== SIGN_IN_STATUS) {
         return false
       }
 
@@ -43,7 +67,7 @@ export function useAssistantAccess(capabilities: PlatformCapabilities, account?:
 
       return true
     },
-    [gated, refresh],
+    [gated, refresh, usingCustomProvider],
   )
 
   const signedIn = useCallback(
@@ -58,8 +82,9 @@ export function useAssistantAccess(capabilities: PlatformCapabilities, account?:
   )
 
   return {
-    needsSignIn: gated && (status === 'signed-out' || refused),
-    ready: !gated || status === 'signed-in',
+    needsSignIn: providerLoaded && gated && !usingCustomProvider && (status === 'signed-out' || refused),
+    usingCustomProvider,
+    ready: providerLoaded && (usingCustomProvider || !gated || status === 'signed-in'),
     reason: signedOutReason,
     noteRefusal,
     signedIn,

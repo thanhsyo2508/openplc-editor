@@ -27,7 +27,7 @@ const openBody = {
 }
 
 describe('toEditSessionOpened', () => {
-  it('reads the platform envelope Autonomy Edge wraps responses in', () => {
+  it('reads the platform envelope used by the cloud service', () => {
     expect(toEditSessionOpened(201, { statusCode: 201, data: openBody })).toEqual({
       status: 'opened',
       sessionId: 'mine0000000000000000000a',

@@ -51,7 +51,7 @@ const getStatusBadgeStyle = (status: string | null) => {
 }
 
 /**
- * Status badge component matching Autonomy Edge design
+ * Status badge component matching the cloud device status design
  */
 const StatusBadge = ({ status }: { status: string | null }) => {
   const displayStatus = status || 'unknown'
@@ -573,7 +573,7 @@ const OrchestratorsList = () => {
               <div className='flex flex-col items-center justify-center gap-2 py-8'>
                 <p className='text-sm text-neutral-500 dark:text-neutral-400'>No Edge Devices found.</p>
                 <p className='text-xs text-neutral-400 dark:text-neutral-500'>
-                  Register an Edge Device in the Autonomy Edge platform to see it here.
+                  Register an edge device in your cloud workspace to see it here.
                 </p>
               </div>
             )}

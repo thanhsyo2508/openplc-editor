@@ -138,7 +138,7 @@ const ProjectReadmeModal = () => {
         onOpenChange('project-readme', open)
       }}
     >
-      <ModalContent className='flex max-h-[90vh] w-[760px] flex-col gap-4 overflow-hidden rounded-xl p-6'>
+      <ModalContent className='flex max-h-[90vh] w-[760px] flex-col gap-4 overflow-hidden rounded-md p-5'>
         <ModalTitle className='flex items-center gap-2 text-base font-semibold text-neutral-1000 dark:text-neutral-100'>
           <span className='text-neutral-500'>{headerSubtitle}</span>
           <span className='text-neutral-400'>/</span>

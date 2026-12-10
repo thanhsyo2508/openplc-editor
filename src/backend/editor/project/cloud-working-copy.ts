@@ -1,5 +1,5 @@
 /**
- * A local working copy of an Autonomy Edge project.
+ * A local working copy of a cloud project.
  *
  * The compiler reads a project's files from its directory, and a cloud project has none:
  * its identifier is the Edge id. Materializing the project into the directory its build

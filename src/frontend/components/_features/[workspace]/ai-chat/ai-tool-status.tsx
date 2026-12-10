@@ -10,7 +10,7 @@ type ToolStatusEntry = {
 
 export const AIToolStatus = () => (
   <div
-    className='flex w-fit items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[11.5px] text-neutral-500 dark:border-white/10 dark:bg-white/[0.04] dark:text-neutral-400'
+    className='flex w-fit items-center gap-2 rounded-sm border border-neutral-200 bg-neutral-50 px-2 py-1 text-[11.5px] text-neutral-500 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400'
     role='status'
     aria-live='polite'
   >

@@ -4,7 +4,7 @@ type IStartSideContentProps = ComponentPropsWithoutRef<'div'>
 const StartSideContent = (props: IStartSideContentProps) => {
   const { children, ...res } = props
   return (
-    <div className='relative top-[63%] ml-16 min-w-[240px] 2xl:top-2/3' {...res}>
+    <div className='flex h-full w-[252px] shrink-0 flex-col border-r border-neutral-800 bg-[#171b20] px-5 py-7 text-neutral-200' {...res}>
       {children}
     </div>
   )

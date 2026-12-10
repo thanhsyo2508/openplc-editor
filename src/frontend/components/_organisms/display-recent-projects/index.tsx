@@ -193,13 +193,13 @@ const DisplayRecentProjects = ({
       // `flex-1 min-h-0`, not a percentage: the cloud section above is as tall as its rows, and a
       // fixed share of the column pushed this one past the `overflow-hidden` main, clipping the
       // last row even with its own scroll at the end.
-      className='flex min-h-0 w-full flex-1 select-none flex-col pr-9 4xl:pr-0'
+      className='flex min-h-0 w-full flex-1 select-none flex-col'
       {...props}
     >
-      <h2 className='mb-6 flex  cursor-default justify-start font-caption text-xl font-medium text-neutral-1000 dark:text-white'>
-        Projects
+      <h2 className='mb-2 flex cursor-default justify-start text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400'>
+        Recent projects
       </h2>
-      <div className='scroll-area flex min-h-0 w-full flex-1 flex-wrap content-start gap-[25px] overflow-y-auto pb-2'>
+      <div className='scroll-area flex min-h-0 w-full flex-1 flex-col overflow-y-auto border-t border-neutral-200 dark:border-neutral-800'>
         {entries.map((entry) => {
           if (entry.kind === 'cloud') {
             return <CloudProjectCard key={entry.key} summary={entry.summary} />
@@ -216,17 +216,16 @@ const DisplayRecentProjects = ({
                 projectPath={proj.path}
                 lastModified={projectTimes[proj.path]}
               />
-              {/* top-7 sits just inside the folder body's SVG shape, clear of the tab above it.
-                Stops click propagation so opening the menu doesn't also fire the card's onClick. */}
+              {/* The actions menu is a sibling of the project button so controls never nest. */}
               <DropdownMenu.Root>
                 <DropdownMenu.Trigger asChild>
                   <button
                     aria-label='Project actions'
                     onClick={(e) => e.stopPropagation()}
-                    className='absolute right-2 top-7 rounded p-1 hover:bg-black/20 focus:outline-none dark:hover:bg-black/40'
+                    className='absolute right-2 top-1/2 -translate-y-1/2 rounded p-1.5 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus:outline-none dark:hover:bg-neutral-800 dark:hover:text-white'
                     title='More actions'
                   >
-                    <svg className='h-4 w-4 text-white' viewBox='0 0 16 16' fill='currentColor' aria-hidden='true'>
+                    <svg className='h-4 w-4' viewBox='0 0 16 16' fill='currentColor' aria-hidden='true'>
                       <path d='M8 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3ZM1.5 9.5a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm13 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z' />
                     </svg>
                   </button>
@@ -289,6 +288,18 @@ const DisplayRecentProjects = ({
             ))}
           </div>
         ) : null}
+        {entries.length === 0 && cloud !== null && (
+          <div className='flex flex-1 flex-col items-center justify-center gap-2 py-16 text-center'>
+            <p className='text-sm font-medium text-neutral-700 dark:text-neutral-200'>
+              {searchNameFilterValue ? 'No matching projects' : 'No recent projects'}
+            </p>
+            <p className='max-w-sm text-xs leading-5 text-neutral-500 dark:text-neutral-400'>
+              {searchNameFilterValue
+                ? 'Try a different project name.'
+                : 'Create a project or open an existing PLC project to get started.'}
+            </p>
+          </div>
+        )}
       </div>
 
       {/* One dialog for the whole list rather than one per card: only a single upload can
@@ -304,7 +315,7 @@ const DisplayRecentProjects = ({
           projectName={projectToUpload.name}
           onUploaded={() => {
             toast({
-              title: 'Uploaded to Autonomy Edge',
+              title: 'Uploaded to cloud',
               description: `${projectToUpload.name} is now on your account. The copy on this computer is unchanged.`,
               variant: 'default',
             })

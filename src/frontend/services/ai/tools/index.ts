@@ -9,6 +9,8 @@ export {
   isNonDiffMutatingTool,
   MUTATING_TOOL_NAMES,
   readLadderDiagramTool,
+  readSimulatorTestHistoryTool,
+  runSimulatorTestTool,
   updatePouBodyTool,
   updateRungTool,
 } from './tool-definitions'

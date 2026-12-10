@@ -82,7 +82,7 @@ function toWireEvent(event: ParsedSseEvent): AISSEEvent {
 }
 
 function unreadableAnswer(): AIRequestError {
-  return new AIRequestError('Autonomy Edge returned an answer this build of the editor cannot read.', 0)
+  return new AIRequestError('Cloud AI returned an answer this build of the editor cannot read.', 0)
 }
 
 // `billing` comes from the validated copy, so a field the schema could not parse reaches the modal
@@ -434,6 +434,20 @@ export function createEditorAIAdapter(config: EditorAIAdapterConfig): AIPort {
   const createConversation = channel(bridge.edgeAiCreateConversation, 'edge-ai:conversations-create')
   const renameConversation = channel(bridge.edgeAiRenameConversation, 'edge-ai:conversations-rename')
   const deleteConversation = channel(bridge.edgeAiDeleteConversation, 'edge-ai:conversations-delete')
+  const listLocalConversations = channel(bridge.aiLocalConversationsList, 'ai-local-conversations:list')
+  const getLocalConversation = channel(bridge.aiLocalConversationsGet, 'ai-local-conversations:get')
+  const createLocalConversation = channel(bridge.aiLocalConversationsCreate, 'ai-local-conversations:create')
+  const saveLocalConversation = channel(bridge.aiLocalConversationsSave, 'ai-local-conversations:save')
+  const renameLocalConversation = channel(bridge.aiLocalConversationsRename, 'ai-local-conversations:rename')
+  const deleteLocalConversation = channel(bridge.aiLocalConversationsDelete, 'ai-local-conversations:delete')
+  const usingCustomProvider = async () => {
+    if (typeof bridge.aiProviderGet !== 'function') return false
+    try {
+      return (await bridge.aiProviderGet()).data.enabled
+    } catch {
+      return false
+    }
+  }
 
   // The one chat call; both prose methods below are derived from it so the flattened and
   // structured views can never disagree about what the model said.
@@ -494,25 +508,49 @@ export function createEditorAIAdapter(config: EditorAIAdapterConfig): AIPort {
 
     conversations: {
       async list(options?: { projectId?: string; limit?: number; offset?: number }): Promise<AIConversationSummary[]> {
-        const payload = await listConversations(options ?? {})
+        const payload = await ((await usingCustomProvider())
+          ? listLocalConversations({ projectId: options?.projectId })
+          : listConversations(options ?? {}))
 
         return readPayload(ConversationListSchema, payload).conversations.map(toSummary)
       },
 
       async get(id: string): Promise<AIConversationDetail> {
-        return toDetail(readPayload(ConversationOneSchema, await getConversation(id)).conversation)
+        return toDetail(
+          readPayload(
+            ConversationOneSchema,
+            await ((await usingCustomProvider()) ? getLocalConversation(id) : getConversation(id)),
+          ).conversation,
+        )
       },
 
       async create(input: { projectId?: string; title?: string }): Promise<AIConversationDetail> {
-        return toDetail(readPayload(ConversationOneSchema, await createConversation({ ...input })).conversation)
+        return toDetail(
+          readPayload(
+            ConversationOneSchema,
+            await ((await usingCustomProvider())
+              ? createLocalConversation({ ...input })
+              : createConversation({ ...input })),
+          ).conversation,
+        )
+      },
+
+      async save(id: string, messages): Promise<void> {
+        if (!(await usingCustomProvider())) return
+        await saveLocalConversation(id, messages)
       },
 
       async rename(id: string, title: string): Promise<{ id: string; title: string }> {
-        return readPayload(ConversationRenamedSchema, await renameConversation(id, { title })).conversation
+        return readPayload(
+          ConversationRenamedSchema,
+          await ((await usingCustomProvider())
+            ? renameLocalConversation(id, title)
+            : renameConversation(id, { title })),
+        ).conversation
       },
 
       async remove(id: string): Promise<void> {
-        await deleteConversation(id)
+        await ((await usingCustomProvider()) ? deleteLocalConversation(id) : deleteConversation(id))
       },
     },
   }

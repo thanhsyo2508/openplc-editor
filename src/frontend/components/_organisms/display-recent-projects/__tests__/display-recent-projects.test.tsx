@@ -202,6 +202,6 @@ describe('after a project is published', () => {
 
     // Optional: the callback is a courtesy to the screen, not a requirement of the list.
     await expect(finishUpload()).resolves.toBeUndefined()
-    await waitFor(() => expect(lastToast()?.title).toBe('Uploaded to Autonomy Edge'))
+    await waitFor(() => expect(lastToast()?.title).toBe('Uploaded to cloud'))
   })
 })

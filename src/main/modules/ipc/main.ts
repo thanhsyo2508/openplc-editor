@@ -54,6 +54,12 @@ import {
 import { EsiProjectFiles } from '@root/backend/editor/ethercat'
 import { readFolderBytes, readFolderText } from '@root/backend/editor/hmi/hmi-preview-files'
 import { createDesktopCatalogTransport } from '@root/backend/editor/library-manager/desktop-catalog-transport'
+import {
+  getOpenAICompatibleSettings,
+  saveOpenAICompatibleSettings,
+  streamOpenAICompatible,
+  testOpenAICompatibleConnection,
+} from '@root/backend/editor/openai-compatible-ai'
 import { resolveBuildWorkspace } from '@root/backend/editor/project/cloud-build-workspace'
 import { describeRetrievedLibraries } from '@root/backend/editor/project/describe-retrieved-libraries'
 import {
@@ -305,6 +311,55 @@ interface AiStream {
 
 const ETHERCAT_SCAN_MODULES_TIMEOUT_MS = 15000
 const ETHERCAT_DIAGNOSTICS_TIMEOUT_MS = 13000
+
+const LocalConversationSchema = z.object({
+  id: z.string(),
+  projectId: z.string().optional(),
+  title: z.string(),
+  updatedAt: z.string(),
+  messages: z.array(
+    z.object({
+      id: z.string(),
+      role: z.enum(['user', 'assistant']),
+      content: z.unknown(),
+      createdAt: z.string(),
+      rating: z.enum(['up', 'down']).nullish(),
+    }),
+  ),
+})
+
+const LocalConversationsSchema = z.array(LocalConversationSchema)
+
+const SimulatorTestRunSchema = z.object({
+  id: z.string().uuid(),
+  projectPath: z.string().min(1).max(4096),
+  projectName: z.string().max(256),
+  pouName: z.string().min(1).max(128),
+  name: z.string().min(1).max(120),
+  createdAt: z.string().datetime(),
+  durationMs: z.number().int().min(0),
+  status: z.enum(['passed', 'failed', 'error', 'blocked']),
+  summary: z.string().max(2000),
+  stSnapshot: z.string().max(100_000),
+  ladderDiagram: z.string().max(100_000),
+  steps: z
+    .array(
+      z.object({
+        name: z.string().max(120),
+        inputs: z.record(z.string(), z.union([z.boolean(), z.number(), z.string().max(128)])),
+        expected: z.record(z.string(), z.union([z.boolean(), z.number(), z.string().max(128)])),
+        passed: z.boolean(),
+        elapsedMs: z.number().int().min(0),
+        samples: z
+          .array(z.object({ elapsedMs: z.number().int().min(0), values: z.record(z.string(), z.string()) }))
+          .max(30),
+        error: z.string().max(1000).optional(),
+      }),
+    )
+    .max(20),
+})
+
+const SimulatorTestHistorySchema = z.array(SimulatorTestRunSchema)
 
 const AI_TELEMETRY_EVENTS = [
   'completion_requested',
@@ -984,8 +1039,19 @@ class MainProcessBridge implements MainIpcModule {
     this.registerHandle('edge-ai:conversations-create', this.handleEdgeAiConversationsCreate)
     this.registerHandle('edge-ai:conversations-rename', this.handleEdgeAiConversationsRename)
     this.registerHandle('edge-ai:conversations-delete', this.handleEdgeAiConversationsDelete)
+    this.registerHandle('ai-local-conversations:list', this.handleLocalAiConversationsList)
+    this.registerHandle('ai-local-conversations:get', this.handleLocalAiConversationsGet)
+    this.registerHandle('ai-local-conversations:create', this.handleLocalAiConversationsCreate)
+    this.registerHandle('ai-local-conversations:save', this.handleLocalAiConversationsSave)
+    this.registerHandle('ai-local-conversations:rename', this.handleLocalAiConversationsRename)
+    this.registerHandle('ai-local-conversations:delete', this.handleLocalAiConversationsDelete)
+    this.registerHandle('simulator-test-run:save', this.handleSimulatorTestRunSave)
+    this.registerHandle('simulator-test-run:list', this.handleSimulatorTestRunsList)
     this.registerHandle('edge-ai:stream-start', this.handleEdgeAiStreamStart)
     this.registerHandle('edge-ai:stream-abort', this.handleEdgeAiStreamAbort)
+    this.registerHandle('ai-provider:get', this.handleAIProviderGet)
+    this.registerHandle('ai-provider:save', this.handleAIProviderSave)
+    this.registerHandle('ai-provider:test', this.handleAIProviderTest)
     this.registerHandle('catalog:install-many', this.handleCatalogInstallMany)
     this.registerHandle('app:store-retrieve-recent', this.handleStoreRetrieveRecent)
     this.registerHandle('project:remove-from-recent', this.handleRemoveProjectFromRecent)
@@ -1841,6 +1907,12 @@ class MainProcessBridge implements MainIpcModule {
 
   handleEdgeAiCredits = () => fetchAiCredits()
 
+  handleAIProviderGet = () => ({ ok: true as const, data: getOpenAICompatibleSettings() })
+
+  handleAIProviderSave = (_event: IpcMainInvokeEvent, input: unknown) => saveOpenAICompatibleSettings(input)
+
+  handleAIProviderTest = (_event: IpcMainInvokeEvent, input: unknown) => testOpenAICompatibleConnection(input)
+
   /** Warms the prompt cache and answers the `edge-ai:*` result union. */
   handleEdgeAiWarm = async (): Promise<EdgeAiResult<null>> => {
     await warmAi()
@@ -1903,6 +1975,127 @@ class MainProcessBridge implements MainIpcModule {
     return id ? deleteConversation(id) : Promise.resolve(MainProcessBridge.AI_BAD_REQUEST)
   }
 
+  private localAiConversations() {
+    const localStore = this.store as unknown as { get: (key: string) => unknown }
+
+    return LocalConversationsSchema.parse(localStore.get('ai_conversations') ?? [])
+  }
+
+  private saveLocalAiConversations(conversations: z.infer<typeof LocalConversationsSchema>) {
+    const localStore = this.store as unknown as { set: (key: string, value: unknown) => void }
+    localStore.set('ai_conversations', conversations)
+  }
+
+  handleLocalAiConversationsList = (_event: IpcMainInvokeEvent, options: unknown) => {
+    const projectId = MainProcessBridge.vcString(MainProcessBridge.vcRecord(options).projectId)
+    const conversations = this.localAiConversations()
+      .filter((conversation) => conversation.projectId === projectId)
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+      .map(({ messages: _messages, ...summary }) => summary)
+
+    return { ok: true, data: { conversations } }
+  }
+
+  handleLocalAiConversationsGet = (_event: IpcMainInvokeEvent, conversationId: unknown) => {
+    const id = MainProcessBridge.vcString(conversationId)
+    const conversation = this.localAiConversations().find((item) => item.id === id)
+
+    return conversation
+      ? { ok: true, data: { conversation } }
+      : { ok: false, failure: { kind: 'http', status: 404, message: 'Conversation not found.' } }
+  }
+
+  handleLocalAiConversationsCreate = (_event: IpcMainInvokeEvent, body: unknown) => {
+    const input = MainProcessBridge.vcRecord(body)
+    const projectId = MainProcessBridge.vcString(input.projectId)
+    const title = MainProcessBridge.vcString(input.title)?.slice(0, 120) || 'New chat'
+    if (!projectId) return MainProcessBridge.AI_BAD_REQUEST
+
+    const conversation = {
+      id: `local-${randomUUID()}`,
+      projectId,
+      title,
+      updatedAt: new Date().toISOString(),
+      messages: [],
+    }
+    this.saveLocalAiConversations([conversation, ...this.localAiConversations()])
+
+    return { ok: true, data: { conversation } }
+  }
+
+  handleLocalAiConversationsSave = (_event: IpcMainInvokeEvent, conversationId: unknown, messages: unknown) => {
+    const id = MainProcessBridge.vcString(conversationId)
+    const parsedMessages = LocalConversationSchema.shape.messages.safeParse(messages)
+    if (!id || !parsedMessages.success) return MainProcessBridge.AI_BAD_REQUEST
+
+    const conversations = this.localAiConversations()
+    const index = conversations.findIndex((item) => item.id === id)
+    if (index < 0) return { ok: false, failure: { kind: 'http', status: 404, message: 'Conversation not found.' } }
+
+    conversations[index] = {
+      ...conversations[index],
+      messages: parsedMessages.data,
+      updatedAt: new Date().toISOString(),
+    }
+    this.saveLocalAiConversations(conversations)
+
+    return { ok: true, data: null }
+  }
+
+  handleLocalAiConversationsRename = (_event: IpcMainInvokeEvent, conversationId: unknown, title: unknown) => {
+    const id = MainProcessBridge.vcString(conversationId)
+    const name = MainProcessBridge.vcString(title)?.trim().slice(0, 120)
+    if (!id || !name) return MainProcessBridge.AI_BAD_REQUEST
+
+    const conversations = this.localAiConversations()
+    const conversation = conversations.find((item) => item.id === id)
+    if (!conversation) return { ok: false, failure: { kind: 'http', status: 404, message: 'Conversation not found.' } }
+    conversation.title = name
+    conversation.updatedAt = new Date().toISOString()
+    this.saveLocalAiConversations(conversations)
+
+    return { ok: true, data: { conversation: { id, title: name } } }
+  }
+
+  handleLocalAiConversationsDelete = (_event: IpcMainInvokeEvent, conversationId: unknown) => {
+    const id = MainProcessBridge.vcString(conversationId)
+    if (!id) return MainProcessBridge.AI_BAD_REQUEST
+    this.saveLocalAiConversations(this.localAiConversations().filter((item) => item.id !== id))
+
+    return { ok: true, data: null }
+  }
+
+  handleSimulatorTestRunSave = (_event: IpcMainInvokeEvent, value: unknown) => {
+    const parsed = SimulatorTestRunSchema.safeParse(value)
+    if (!parsed.success) return { success: false, error: 'Invalid simulator test report.' }
+
+    const appStore = this.store as unknown as {
+      get: (key: string) => unknown
+      set: (key: string, data: unknown) => void
+    }
+    const existing = SimulatorTestHistorySchema.safeParse(appStore.get('simulator_test_runs') ?? [])
+    if (!existing.success)
+      return { success: false, error: 'Saved simulator test history is unreadable; no data was changed.' }
+    const runs = [parsed.data, ...existing.data.filter((run) => run.id !== parsed.data.id)].slice(0, 50)
+    appStore.set('simulator_test_runs', runs)
+
+    return { success: true }
+  }
+
+  handleSimulatorTestRunsList = (_event: IpcMainInvokeEvent, options: unknown) => {
+    const input = z
+      .object({ projectPath: z.string().min(1).max(4096), runId: z.string().optional() })
+      .safeParse(options)
+    if (!input.success) return []
+
+    const appStore = this.store as unknown as { get: (key: string) => unknown }
+    const stored = SimulatorTestHistorySchema.safeParse(appStore.get('simulator_test_runs') ?? [])
+    if (!stored.success) return []
+    const runs = stored.data.filter((run) => run.projectPath === input.data.projectPath)
+
+    return input.data.runId ? runs.filter((run) => run.id === input.data.runId) : runs.slice(0, 10)
+  }
+
   /** Opens a stream and answers with the id its events will carry, generated here. */
   handleEdgeAiStreamStart = (event: IpcMainInvokeEvent, params: unknown): EdgeAiResult<{ streamId: string }> => {
     const source = MainProcessBridge.vcRecord(params)
@@ -1942,7 +2135,11 @@ class MainProcessBridge implements MainIpcModule {
     }
 
     try {
-      handle = kind === 'chat' ? streamAiChat(body, sink) : streamAiCompletion(body, sink)
+      handle = getOpenAICompatibleSettings().enabled
+        ? streamOpenAICompatible(body, sink)
+        : kind === 'chat'
+          ? streamAiChat(body, sink)
+          : streamAiCompletion(body, sink)
     } catch (error) {
       this.forgetAiStream(streamId)
 

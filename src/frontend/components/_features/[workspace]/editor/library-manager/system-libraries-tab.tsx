@@ -169,7 +169,7 @@ const SystemLibrariesTab = ({ installed, onRefresh }: SystemLibrariesTabProps) =
                 aria-selected={selectedName === lib.name}
                 className={`flex w-full items-center justify-between border-b border-neutral-100 px-3 py-2 text-left last:border-b-0 dark:border-neutral-800 ${
                   selectedName === lib.name
-                    ? 'bg-brand/20 dark:bg-brand/30 font-medium shadow-[inset_3px_0_0_var(--primary-default)]'
+                    ? 'border-l-2 border-neutral-900 bg-neutral-100 font-medium dark:border-neutral-100 dark:bg-neutral-850'
                     : 'hover:bg-neutral-100 dark:hover:bg-neutral-900'
                 }`}
               >

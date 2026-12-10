@@ -575,7 +575,7 @@ const WorkspaceScreen = () => {
   }, [packagesPort, projectPath, addLog])
 
   return (
-    <div className='flex h-full w-full flex-col overflow-hidden bg-brand-dark dark:bg-neutral-950'>
+    <div className='flex h-full w-full flex-col overflow-hidden bg-neutral-100 dark:bg-neutral-950'>
       <div className='flex min-h-0 flex-1 overflow-hidden'>
         <WorkspaceSideContent>
           <WorkspaceActivityBar
@@ -617,8 +617,8 @@ const WorkspaceScreen = () => {
               collapsible={true}
               minSize={13}
               defaultSize={16}
-              maxSize={80}
-              className="flex h-full w-full max-w-lg flex-col overflow-auto rounded-lg border-2 border-inherit border-neutral-200 bg-white data-[panel-size='0.0']:hidden dark:border-neutral-850 dark:bg-neutral-950"
+              maxSize={35}
+              className="flex h-full w-full max-w-lg flex-col overflow-auto border border-neutral-200 bg-white data-[panel-size='0.0']:hidden dark:border-neutral-800 dark:bg-neutral-950"
             >
               {hasVersionControl && activePanel === 'source-control' ? (
                 <SourceControlPanel projectId={projectPath} />
@@ -629,7 +629,7 @@ const WorkspaceScreen = () => {
             <ResizableHandle
               id='workspaceHandle'
               hitAreaMargins={{ coarse: 12, fine: 3 }}
-              className='z-[99] my-[2px] w-[4px] py-2 transition-colors duration-200 data-[resize-handle-active="pointer"]:bg-brand-light data-[resize-handle-state="hover"]:bg-brand-light data-[resize-handle-active="pointer"]:dark:bg-neutral-700 data-[resize-handle-state="hover"]:dark:bg-neutral-700'
+              className='z-[99] my-[2px] w-[3px] py-2 transition-colors duration-200 data-[resize-handle-active="pointer"]:bg-brand data-[resize-handle-state="hover"]:bg-brand data-[resize-handle-active="pointer"]:dark:bg-brand data-[resize-handle-state="hover"]:dark:bg-brand'
             />
             <ResizablePanel
               id='workspacePanel'
@@ -640,17 +640,17 @@ const WorkspaceScreen = () => {
             >
               <div
                 id='workspaceContentPanel'
-                className='flex h-full min-h-0 flex-1 grow flex-col gap-2 overflow-hidden'
+                className='flex h-full min-h-0 flex-1 grow flex-col gap-1 overflow-hidden'
               >
                 {tabs.length > 0 && <Navigation />}
-                <ResizablePanelGroup id='editorPanelGroup' className={`flex h-full gap-2`} direction='vertical'>
+                <ResizablePanelGroup id='editorPanelGroup' className='flex h-full gap-1' direction='vertical'>
                   <ResizablePanel
                     id='editorPanel'
                     order={1}
                     minSize={15}
                     defaultSize={100}
                     className={cn(
-                      'relative  flex flex-1 grow flex-col overflow-hidden rounded-lg border-2 border-neutral-200 bg-white px-4 py-4 dark:border-neutral-800 dark:bg-neutral-950',
+                      'relative flex flex-1 grow flex-col overflow-hidden border border-neutral-200 bg-white px-4 py-3 dark:border-neutral-800 dark:bg-neutral-950',
                       {
                         'py-0 pb-4': isVariablesPanelCollapsed,
                       },
@@ -817,9 +817,9 @@ const WorkspaceScreen = () => {
                                 }}
                                 onExpand={() => setIsVariablesPanelCollapsed(false)}
                                 collapsedSize={0}
-                                defaultSize={25}
-                                minSize={20}
-                                className={`relative flex h-full w-full flex-1 flex-col gap-4 overflow-auto`}
+                                defaultSize={18}
+                                minSize={12}
+                                className='relative flex h-full w-full flex-1 flex-col overflow-auto'
                               >
                                 {editors
                                   .filter((m) => m.type === 'plc-textual' || m.type === 'plc-graphical')
@@ -835,14 +835,17 @@ const WorkspaceScreen = () => {
 
                               <ResizableHandle
                                 style={{ height: '1px' }}
-                                className={`${isVariablesPanelCollapsed && ' !hidden '}  flex  w-full bg-brand-light `}
+                                className={cn(
+                                  'flex w-full bg-neutral-200 transition-colors data-[resize-handle-state=hover]:bg-neutral-400 data-[resize-handle-active="pointer"]:bg-brand dark:bg-neutral-800 dark:data-[resize-handle-state=hover]:bg-neutral-600',
+                                  isVariablesPanelCollapsed && 'hidden',
+                                )}
                               />
 
                               <ResizablePanel
-                                defaultSize={75}
+                                defaultSize={82}
                                 id='textualEditorPanel'
                                 order={2}
-                                className='mt-4 flex-1 flex-grow rounded-md'
+                                className='min-h-0 flex-1 flex-grow rounded-md'
                               >
                                 {editors
                                   .filter((m) => m.type === 'plc-textual' || m.type === 'plc-graphical')
@@ -894,7 +897,7 @@ const WorkspaceScreen = () => {
                     minSize={22}
                     onCollapse={() => setIsBottomPanelOpen(false)}
                     onExpand={() => setIsBottomPanelOpen(true)}
-                    className='min-h-0 flex-1 grow rounded-lg border-2 border-neutral-200 bg-white px-4 pb-4 pt-2 data-[panel-size="0.0"]:hidden dark:border-neutral-800 dark:bg-neutral-950'
+                    className='min-h-0 flex-1 grow border border-neutral-200 bg-white px-4 pb-4 pt-2 data-[panel-size="0.0"]:hidden dark:border-neutral-800 dark:bg-neutral-950'
                   >
                     <Tabs.Root
                       value={activeTab}

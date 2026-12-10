@@ -142,6 +142,7 @@ export interface AIPort extends AIFeatureConfig {
     list(options?: { projectId?: string; limit?: number; offset?: number }): Promise<AIConversationSummary[]>
     get(id: string): Promise<AIConversationDetail>
     create(input: { projectId?: string; title?: string }): Promise<AIConversationDetail>
+    save?(id: string, messages: AIConversationDetail['messages']): Promise<void>
     rename(id: string, title: string): Promise<{ id: string; title: string }>
     remove(id: string): Promise<void>
   }

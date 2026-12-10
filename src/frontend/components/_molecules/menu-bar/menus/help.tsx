@@ -14,7 +14,7 @@ export const HelpMenu = () => {
 
   const handleOpenCommunitySupport = () => {
     try {
-      window.open('https://edge.autonomylogic.com/forum', '_blank')
+      window.open('https://openplc.discussion.community/', '_blank')
     } catch (error) {
       console.error('Error opening link:', error)
     }
@@ -22,7 +22,7 @@ export const HelpMenu = () => {
 
   const handleOpenDocumentation = () => {
     try {
-      window.open('https://edge.autonomylogic.com/docs', '_blank')
+      window.open('https://openplcproject.com/', '_blank')
     } catch (error) {
       console.error('Error opening link:', error)
     }

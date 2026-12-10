@@ -156,7 +156,7 @@ describe('AIChatSignInNotice', () => {
       />,
     )
 
-    getByText('Sign in to Autonomy Edge to use the assistant.')
+    getByText('Sign in to use the assistant.')
     fireEvent.click(getByRole('button', { name: 'Sign in' }))
     expect(opened).toBe(1)
   })
@@ -164,7 +164,7 @@ describe('AIChatSignInNotice', () => {
   it('tells someone whose session ended what happened, without a second dialog where one opens by itself', () => {
     const { queryByRole, getByText } = render(<AIChatSignInNotice reason='expired' />)
 
-    getByText('Your session ended. Sign in to Autonomy Edge again to keep using the assistant.')
+    getByText('Your session ended. Sign in again to keep using the assistant.')
     expect(queryByRole('button')).toBeNull()
   })
 })

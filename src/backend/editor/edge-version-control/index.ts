@@ -68,7 +68,7 @@ function messageFromBody(body: string, status: number): string {
     return raw === OVER_PLAN_LIMIT ? OVER_PLAN_LIMIT_MESSAGE : raw
   }
 
-  return `Autonomy Edge answered ${status}.`
+  return `Cloud service returned status ${status}.`
 }
 
 /** Only routes that can conflict pass `on409`, so any other 409 stays an HTTP failure. */
@@ -133,7 +133,7 @@ async function call<Schema extends z.ZodTypeAny>(
 
     return {
       ok: false,
-      failure: { kind: 'http', status, message: 'Autonomy Edge returned an unreadable response.' },
+      failure: { kind: 'http', status, message: 'Cloud service returned an unreadable response.' },
     }
   }
 

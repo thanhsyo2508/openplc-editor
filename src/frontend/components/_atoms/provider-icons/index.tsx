@@ -3,10 +3,10 @@ import type { EdgeOAuthProviderId } from '../../../../middleware/shared/ports/ed
 /**
  * Brand marks for the sign-in providers.
  *
- * Copied path-for-path from Edge's `@autonomy-edge/assets` rather than redrawn:
+ * Copied path-for-path from the account provider assets rather than redrawn:
  * that package belongs to another repository this project does not depend on, and
  * the point is for the two sign-in screens to be indistinguishable. Monochrome for
- * the same reason — Edge renders them tinted to the foreground colour, not in
+ * the same reason — the sign-in page renders them tinted to the foreground colour, not in
  * brand colours.
  */
 const GoogleMark = () => (

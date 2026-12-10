@@ -29,6 +29,8 @@ import { resolveTargetCapabilities } from '../../shared/utils/target-capabilitie
 import type { IpcProjectData } from './compiler-adapter'
 import { decodeMessage, inferStage, toIpcProjectData } from './compiler-adapter'
 
+const STOPPING_COMPILATION_MESSAGE = 'Stopping compilation process.'
+
 /**
  * The compile pipeline's argument list, by position.
  *
@@ -258,7 +260,9 @@ export async function compileProgramFlow(
 
         if (data.logLevel === 'error') {
           hasError = true
-          lastError = message
+          // The compiler emits this terminal marker after the diagnostic. Keep the
+          // useful error instead of replacing it with the marker the simulator tool returns.
+          if (message !== STOPPING_COMPILATION_MESSAGE) lastError = message
           onProgress({
             stage: 'error',
             message,

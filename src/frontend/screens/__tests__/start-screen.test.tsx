@@ -104,12 +104,12 @@ beforeEach(() => {
 })
 
 describe('the Documentation entry', () => {
-  it('opens the Edge docs through the platform, not the browser', async () => {
+  it('opens OpenPLC documentation through the platform, not the browser', async () => {
     render(<StartScreen />, { wrapper: Wrapper })
 
     await userEvent.click(await screen.findByRole('button', { name: /documentation/i }))
 
-    expect(openedLinks).toEqual(['https://edge.autonomylogic.com/docs'])
+    expect(openedLinks).toEqual(['https://openplcproject.com/'])
   })
 
   it('sits with the project actions, above the account', async () => {
@@ -127,17 +127,17 @@ describe('the Documentation entry', () => {
 
 /**
  * Open used to go straight to the local folder picker. It now asks which world
- * first, because a signed-in user's projects may live on Edge, filed in folders
+ * first, because a signed-in user's projects may live in the cloud, filed in folders
  * the start screen's "five most recent" never shows.
  */
 describe('the Open entry', () => {
-  it('offers the local picker and the Edge browser', async () => {
+  it('offers the local picker and cloud browser', async () => {
     render(<StartScreen />, { wrapper: Wrapper })
 
     await userEvent.click(await screen.findByRole('button', { name: /^open$/i }))
 
     expect(await screen.findByRole('menuitem', { name: /local project/i })).not.toBeNull()
-    expect(await screen.findByRole('menuitem', { name: /autonomy edge project/i })).not.toBeNull()
+    expect(await screen.findByRole('menuitem', { name: /cloud project/i })).not.toBeNull()
   })
 
   it('keeps the local choice on the flow it always had', async () => {
@@ -149,15 +149,15 @@ describe('the Open entry', () => {
     expect(localOpens).toBe(1)
   })
 
-  it('greys out the Edge choice on a build with no cloud channel', async () => {
+  it('greys out the cloud choice on a build with no cloud channel', async () => {
     // `undefined` on purpose: the stub would otherwise answer every name with a function.
     projectOverrides = { listCloudFolders: undefined, listCloudProjectsInFolder: undefined }
     render(<StartScreen />, { wrapper: Wrapper })
 
     await userEvent.click(await screen.findByRole('button', { name: /^open$/i }))
 
-    const edge = await screen.findByRole('menuitem', { name: /autonomy edge project/i })
-    expect(edge.getAttribute('aria-disabled')).toBe('true')
+    const cloud = await screen.findByRole('menuitem', { name: /cloud project/i })
+    expect(cloud.getAttribute('aria-disabled')).toBe('true')
   })
 })
 

@@ -30,7 +30,7 @@ export function assertTransportIsConfidential(url: URL): void {
   }
 
   throw new Error(
-    `Refusing to talk to the Autonomy Edge API over ${url.protocol}//${url.host}: ` +
+    `Refusing to talk to the cloud service over ${url.protocol}//${url.host}: ` +
       'credentials may only travel over https, or over http to this machine. ' +
       'Set OPENPLC_EDGE_API_URL to an https URL.',
   )
@@ -138,7 +138,7 @@ export class EdgeStreamHttpError extends Error {
     readonly status: number,
     readonly body: string,
   ) {
-    super(`Autonomy Edge answered ${status}.`)
+    super(`Cloud service returned status ${status}.`)
     this.name = 'EdgeStreamHttpError'
   }
 }

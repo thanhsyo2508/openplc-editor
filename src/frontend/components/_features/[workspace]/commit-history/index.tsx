@@ -371,7 +371,7 @@ export function CommitHistoryView({ projectId, commitHash, initialFile, onBack, 
         </div>
         <button
           onClick={() => setShowRestoreModal(true)}
-          className='flex shrink-0 items-center gap-1.5 rounded-md bg-blue-500/10 px-2.5 py-1.5 text-xs font-medium text-blue-700 transition-colors hover:bg-blue-500/20 dark:text-blue-400'
+          className='flex shrink-0 items-center gap-1.5 rounded-md border border-neutral-200 px-2.5 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900'
         >
           <RotateCcw className='h-3.5 w-3.5' />
           Restore
@@ -386,7 +386,7 @@ export function CommitHistoryView({ projectId, commitHash, initialFile, onBack, 
             defaultSize={20}
             minSize={12}
             maxSize={40}
-            className='overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
+            className='overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
           >
             <div className='flex h-full flex-col'>
               <div className='shrink-0 space-y-2 border-b border-neutral-200 px-3 py-2 dark:border-neutral-800'>
@@ -431,7 +431,7 @@ export function CommitHistoryView({ projectId, commitHash, initialFile, onBack, 
           <ResizablePanel
             id='historyContentViewer'
             order={2}
-            className='overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
+            className='overflow-hidden rounded-md border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
           >
             <div className='flex h-full flex-col'>
               {selectedFile ? (

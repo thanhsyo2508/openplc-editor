@@ -675,7 +675,7 @@ export function HmiScreenDesigner({ name }: { name: string }) {
   return (
     <div className='flex h-full w-full flex-col gap-2 overflow-hidden' data-testid='hmi-designer' onKeyDown={onKeyDown}>
       <div className='flex h-8 shrink-0 items-center justify-between'>
-        <h2 className='truncate font-display text-xl font-bold text-neutral-1000 dark:text-white'>{name}</h2>
+        <h2 className='truncate font-display text-sm font-semibold text-neutral-1000 dark:text-white'>{name}</h2>
         <ViewModeToggle
           display={entry.view === 'design' ? 'table' : 'code'}
           onDisplayChange={(d) => actions.setView(kind, name, d === 'table' ? 'design' : 'code')}
@@ -692,7 +692,7 @@ export function HmiScreenDesigner({ name }: { name: string }) {
       ) : (
         <div className='flex min-h-0 flex-1 gap-2'>
           <aside
-            className='flex w-60 shrink-0 flex-col overflow-hidden rounded-lg border border-neutral-200 bg-white dark:border-neutral-850 dark:bg-neutral-950'
+            className='flex w-60 shrink-0 flex-col overflow-hidden border-r border-neutral-200 bg-white dark:border-neutral-850 dark:bg-neutral-950'
             onPointerDownCapture={mode === 'run' ? showNotice : undefined}
           >
             <SidePanel
@@ -884,7 +884,7 @@ export function HmiWidgetEditor({ name }: { name: string }) {
   return (
     <div className='flex h-full w-full flex-col gap-2 overflow-hidden' data-testid='hmi-widget-editor'>
       <div className='flex h-8 shrink-0 items-center justify-between gap-2'>
-        <h2 className='truncate font-display text-xl font-bold text-neutral-1000 dark:text-white'>{name}</h2>
+        <h2 className='truncate font-display text-sm font-semibold text-neutral-1000 dark:text-white'>{name}</h2>
         <button
           type='button'
           title='Preview (Ctrl/Cmd+Enter)'

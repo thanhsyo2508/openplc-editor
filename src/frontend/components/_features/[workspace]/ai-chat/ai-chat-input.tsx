@@ -42,10 +42,10 @@ export const AIChatInput = ({ onSend, onCancel, isLoading, disabled = false, dis
   return (
     <div className='border-t border-neutral-100 px-3 pb-3 pt-2.5 dark:border-white/5'>
       <div
-        className={`rounded-[10px] border px-2.5 pb-2 pt-2.5 transition-[box-shadow,border-color] duration-150 ${
+        className={`rounded-md border px-2.5 pb-2 pt-2.5 transition-colors ${
           isFocused
-            ? 'border-[rgba(4,100,251,0.8)] bg-[#f6f8fb] shadow-[0_0_0_1px_rgba(4,100,251,0.8),0_0_0_4px_rgba(4,100,251,0.15)] dark:bg-[#111827]'
-            : 'border-neutral-200 bg-[#f6f8fb] dark:border-[#1f2937] dark:bg-[#111827]'
+            ? 'border-brand-medium-dark bg-white ring-1 ring-brand-medium-dark/20 dark:border-brand-light dark:bg-neutral-950 dark:ring-brand-light/20'
+            : 'border-neutral-300 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900'
         }`}
       >
         <textarea

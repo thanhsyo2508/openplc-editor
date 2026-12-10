@@ -68,7 +68,7 @@ function describeIssues(error: z.ZodError): string {
   return error.issues.map((issue) => `${issue.path.join('.') || '(root)'} ${issue.message}`).join('; ')
 }
 
-const UNREADABLE_PROJECT = 'Autonomy Edge returned a project this editor cannot read'
+const UNREADABLE_PROJECT = 'The cloud service returned a project this editor cannot read'
 
 /**
  * Ordered by the server, since sorting a truncated page locally would be wrong. Which
@@ -178,11 +178,11 @@ async function readEnvelope(
   const response = await edgeAuthedRequest(detailsPath(projectId))
 
   if (!response) {
-    return { ok: false, error: 'Not signed in to Autonomy Edge.' }
+    return { ok: false, error: 'Not signed in.' }
   }
 
   if (response.status < 200 || response.status >= 300) {
-    return { ok: false, error: `Autonomy Edge answered ${response.status}.` }
+    return { ok: false, error: `Cloud service returned status ${response.status}.` }
   }
 
   const parsed = ProjectFilesSchema.safeParse(parseJsonBody(response.body))
@@ -194,7 +194,7 @@ async function readEnvelope(
 
   const files = parsed.data.data?.files
 
-  return files ? { ok: true, files } : { ok: false, error: 'Autonomy Edge returned no files.' }
+  return files ? { ok: true, files } : { ok: false, error: 'Cloud service returned no files.' }
 }
 
 export async function readCloudProject(projectId: string): Promise<RawProjectFiles> {
@@ -206,7 +206,7 @@ export async function readCloudProject(projectId: string): Promise<RawProjectFil
     if (!response) {
       return {
         success: false,
-        error: { title: 'Not signed in', description: 'Sign in to Autonomy Edge to open this project.' },
+        error: { title: 'Not signed in', description: 'Sign in to open this cloud project.' },
       }
     }
 
@@ -215,7 +215,7 @@ export async function readCloudProject(projectId: string): Promise<RawProjectFil
         success: false,
         error: {
           title: 'Failed to open project',
-          description: `Autonomy Edge answered ${response.status}.`,
+          description: `Cloud service returned status ${response.status}.`,
           // Carried so the caller can tell a permission denial from a broken project.
           status: response.status,
         },
@@ -240,7 +240,7 @@ export async function readCloudProject(projectId: string): Promise<RawProjectFil
     if (!files) {
       return {
         success: false,
-        error: { title: 'Failed to open project', description: 'Autonomy Edge returned no files.' },
+        error: { title: 'Failed to open project', description: 'Cloud service returned no files.' },
       }
     }
 
@@ -267,7 +267,7 @@ export async function readCloudProject(projectId: string): Promise<RawProjectFil
     return {
       success: false,
       error: {
-        title: 'Could not reach Autonomy Edge',
+        title: 'Could not reach the cloud service',
         description: error instanceof Error ? error.message : 'Unknown error',
       },
     }
@@ -276,7 +276,7 @@ export async function readCloudProject(projectId: string): Promise<RawProjectFil
 
 /** Edge already holds the change, so a failed copy is logged rather than failing the open or the save. */
 function reportWorkingCopyFailure(error: unknown): void {
-  console.error('Could not update the local working copy of the Autonomy Edge project:', error)
+  console.error('Could not update the local working copy of the cloud project:', error)
 }
 
 /** `deletions` is omitted when empty, as the API expects. */
@@ -292,7 +292,7 @@ async function writeEnvelope(
   })
 
   if (!response) {
-    return { success: false, error: 'Not signed in to Autonomy Edge.' }
+    return { success: false, error: 'Not signed in.' }
   }
 
   if (response.status < 200 || response.status >= 300) {
@@ -308,7 +308,7 @@ async function writeEnvelope(
       return { success: false, error: refusal }
     }
 
-    return { success: false, error: `Autonomy Edge answered ${response.status}.` }
+    return { success: false, error: `Cloud service returned status ${response.status}.` }
   }
 
   return { success: true }
@@ -368,7 +368,7 @@ export async function saveCloudFile(filePath: string, content: unknown): Promise
     // `setInEnvelope` is a no-op outside its allowlist; without this check an edit that
     // was never persisted would be reported as saved.
     if (getInEnvelope(envelope, relativePath) !== text) {
-      return { success: false, error: `Autonomy Edge has no slot for ${relativePath}.` }
+      return { success: false, error: `Cloud project has no slot for ${relativePath}.` }
     }
 
     const written = await writeEnvelope(projectId, envelope, [])

@@ -75,8 +75,8 @@ export const WorkspaceActivityBar = ({ defaultActivityBar, explorer, sourceContr
               className={cn(
                 'relative flex h-8 w-8 items-center justify-center rounded transition-colors duration-150',
                 explorer.isActive
-                  ? 'bg-blue-500/20 text-blue-500 dark:text-blue-400'
-                  : 'text-neutral-500 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800',
+                  ? 'bg-neutral-700 text-blue-300'
+                  : 'text-neutral-400 hover:bg-neutral-800 hover:text-neutral-100',
               )}
               aria-label='Explorer'
             >
@@ -133,7 +133,7 @@ export const WorkspaceActivityBar = ({ defaultActivityBar, explorer, sourceContr
           <ExitButton onClick={handleExitApplication} />
         </TooltipSidebarWrapperButton>
 
-        {/* hasEdgeAccount, not hasAuthentication: autonomy-node is authenticated but talks to its own
+        {/* hasEdgeAccount, not hasAuthentication: this build may authenticate with another API
             API, where Edge's account endpoints don't exist. No tooltip: the menu already shows name/email. */}
         {caps.hasEdgeAccount && edgeAccount && accountStatus === 'signed-in' && accountUser && (
           <EdgeAccountMenu
@@ -149,9 +149,9 @@ export const WorkspaceActivityBar = ({ defaultActivityBar, explorer, sourceContr
         {/* Same slot, for a build that doesn't demand an account: never rendered where the dialog
             already opens itself, so the web build is untouched. */}
         {caps.hasEdgeAccount && edgeAccount && !caps.requiresEdgeAccount && accountStatus === 'signed-out' && (
-          <TooltipSidebarWrapperButton tooltipContent='Sign in to Autonomy Edge'>
+          <TooltipSidebarWrapperButton tooltipContent='Sign in to your account'>
             {/* size-5 and #B4D0FE match ExitButton above it; an icon rather than an empty-avatar '?'. */}
-            <ActivityBarButton aria-label='Sign in to Autonomy Edge' onClick={() => setSignInDialogOpen(true)}>
+            <ActivityBarButton aria-label='Sign in to your account' onClick={() => setSignInDialogOpen(true)}>
               <LogIn className='size-5 text-[#B4D0FE]' />
             </ActivityBarButton>
           </TooltipSidebarWrapperButton>

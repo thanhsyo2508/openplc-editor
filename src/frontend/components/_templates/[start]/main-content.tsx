@@ -5,7 +5,7 @@ const StartMainContent = (props: IStartMainContentProps) => {
   const { children, ...res } = props
   return (
     <div
-      className='flex min-h-0 w-full max-w-[778px] flex-col pb-2 pt-4 min-[1328px]:max-w-5xl min-[1575px]:max-w-7xl min-[1822px]:max-w-[1520px] 3xl:max-w-[1532px] 4xl:max-w-[1990px]'
+      className='flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-neutral-50 px-8 pb-8 pt-8 dark:bg-neutral-950 lg:px-10 2xl:px-14'
       {...res}
     >
       {children}

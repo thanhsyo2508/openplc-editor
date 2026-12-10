@@ -40,6 +40,13 @@ function installBridge(): Bridge {
     edgeAiCreateConversation: jest.fn(),
     edgeAiRenameConversation: jest.fn(),
     edgeAiDeleteConversation: jest.fn().mockResolvedValue({ ok: true, data: null }),
+    aiProviderGet: jest.fn().mockResolvedValue({ ok: true, data: { enabled: false } }),
+    aiLocalConversationsList: jest.fn().mockResolvedValue({ ok: true, data: { conversations: [] } }),
+    aiLocalConversationsGet: jest.fn(),
+    aiLocalConversationsCreate: jest.fn(),
+    aiLocalConversationsSave: jest.fn().mockResolvedValue({ ok: true, data: null }),
+    aiLocalConversationsRename: jest.fn(),
+    aiLocalConversationsDelete: jest.fn().mockResolvedValue({ ok: true, data: null }),
     edgeAiStreamStart: jest.fn().mockResolvedValue({ ok: true, data: { streamId: 'stream-1' } }),
     edgeAiStreamAbort: jest.fn().mockResolvedValue({ ok: true, data: null }),
     onEdgeAiStreamEvent: jest.fn((callback: (payload: EventPayload) => void) => {
@@ -75,6 +82,33 @@ const CONFIG = { isFeatureEnabled: true, hasUserConsented: true, inlineCompletio
 const adapter = () => createEditorAIAdapter(CONFIG)
 
 const delta = (text: string): AISSEEvent => ({ type: 'content_block_delta', delta: text })
+
+describe('custom-provider conversation storage', () => {
+  it('uses local conversations when the custom provider is enabled', async () => {
+    bridge.aiProviderGet.mockResolvedValue({ ok: true, data: { enabled: true } })
+    bridge.aiLocalConversationsCreate.mockResolvedValue({
+      ok: true,
+      data: {
+        conversation: {
+          id: 'local-1',
+          projectId: 'D:/project',
+          title: 'Hello',
+          updatedAt: '2026-01-01T00:00:00.000Z',
+          messages: [],
+        },
+      },
+    })
+
+    const conversations = adapter().conversations!
+    const created = await conversations.create({ projectId: 'D:/project', title: 'Hello' })
+    await conversations.save?.('local-1', [])
+
+    expect(created.id).toBe('local-1')
+    expect(bridge.aiLocalConversationsCreate).toHaveBeenCalledWith({ projectId: 'D:/project', title: 'Hello' })
+    expect(bridge.aiLocalConversationsSave).toHaveBeenCalledWith('local-1', [])
+    expect(bridge.edgeAiCreateConversation).not.toHaveBeenCalled()
+  })
+})
 
 beforeEach(() => {
   jest.clearAllMocks()
@@ -334,7 +368,7 @@ describe('a refusal becomes the error the shared UI branches on', () => {
   it('reads a signed-out failure as 401 rather than as a denial', async () => {
     bridge.edgeAiFetchUsage.mockResolvedValueOnce({
       ok: false,
-      failure: { kind: 'signed-out', message: 'Sign in to Autonomy Edge to use the assistant.' },
+      failure: { kind: 'signed-out', message: 'Sign in to use the assistant.' },
     })
 
     await expect(adapter().fetchUsage()).rejects.toMatchObject({ status: 401 })
@@ -381,7 +415,7 @@ describe('an answer this build cannot read', () => {
     bridge.edgeAiFetchUsage.mockResolvedValueOnce({ ok: false, failure: { kind: 'teapot', message: 'nope' } })
 
     await expect(adapter().fetchUsage()).rejects.toMatchObject({
-      message: 'Autonomy Edge returned an answer this build of the editor cannot read.',
+      message: 'Cloud AI returned an answer this build of the editor cannot read.',
     })
   })
 
@@ -402,7 +436,7 @@ describe('an answer this build cannot read', () => {
     emitFailure({ kind: 'billing', status: 402 })
 
     await expect(first).rejects.toMatchObject({
-      message: 'Autonomy Edge returned an answer this build of the editor cannot read.',
+      message: 'Cloud AI returned an answer this build of the editor cannot read.',
     })
   })
 

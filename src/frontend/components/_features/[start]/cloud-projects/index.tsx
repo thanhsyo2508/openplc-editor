@@ -1,4 +1,4 @@
-import { Cloud, Lock } from 'lucide-react'
+import { Lock } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
 import type { CloudProjectSummary } from '../../../../../middleware/shared/ports/project-port'
@@ -34,18 +34,17 @@ export const CloudProjectsNotice = ({ cloud, onSignedIn }: CloudProjectsNoticePr
   }
 
   return (
-    <div className='mb-6 flex w-full shrink-0 select-none flex-col pr-9 4xl:pr-0'>
+    <div className='mb-6 flex w-full shrink-0 select-none flex-col'>
       {cloud.status === 'signed-out' ? (
-        // `blue-500`, not `brand`: the brand token is a hex `var()` and Tailwind 3 can't apply an opacity modifier to it.
-        <div className='flex w-full flex-col items-center gap-2 rounded-lg border border-blue-500/25 bg-blue-500/5 px-4 py-3 text-center'>
-          <h3 className='font-caption text-sm font-semibold text-neutral-1000 dark:text-white'>
-            Sign in with your Autonomy Edge account
+        <div className='flex w-full items-center justify-between gap-4 border-b border-neutral-200 py-3 dark:border-neutral-800'>
+          <h3 className='font-caption text-[13px] font-medium text-neutral-700 dark:text-neutral-200'>
+            Sign in to your account to access cloud projects
           </h3>
-          <div className='flex items-center gap-3'>
+          <div className='flex shrink-0 items-center gap-4'>
             <button
               type='button'
               onClick={() => setSignInOpen(true)}
-              className='cursor-pointer rounded-md bg-brand px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-brand-medium-dark'
+              className='cursor-pointer rounded-sm bg-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700'
             >
               Sign in
             </button>
@@ -54,15 +53,15 @@ export const CloudProjectsNotice = ({ cloud, onSignedIn }: CloudProjectsNoticePr
               href={new URL('/signup', edgeAccount.frontendBaseUrl).toString()}
               target='_blank'
               rel='noreferrer'
-              className='cursor-pointer text-sm font-medium text-brand hover:underline'
+              className='cursor-pointer text-xs font-medium text-brand hover:underline'
             >
               Create an account
             </a>
           </div>
         </div>
       ) : (
-        <p className='max-w-xl text-base text-neutral-600 dark:text-neutral-400'>
-          Could not reach Autonomy Edge. Your local projects below are unaffected.
+        <p className='py-2 text-xs text-neutral-500 dark:text-neutral-400'>
+          Could not reach the cloud service. Your local projects below are unaffected.
         </p>
       )}
 
@@ -115,24 +114,21 @@ export const CloudProjectCard = ({ summary }: { summary: CloudProjectSummary }) 
   }
 
   return (
-    <div className='relative' title={summary.locked ? LOCKED_TOOLTIP : undefined}>
+    <div className='relative w-full' title={summary.locked ? LOCKED_TOOLTIP : undefined}>
       <File
         onClick={() => void openProject()}
         className={cn('overflow-hidden', summary.locked && 'opacity-50 grayscale')}
         projectName={summary.name}
-        projectPath='Autonomy Edge'
+        projectPath='Cloud'
         lastModified={new Date(summary.updatedAt).toLocaleString()}
       />
-      <span
-        aria-label='Autonomy Edge project'
-        className='pointer-events-none absolute left-3 top-7 flex size-6 items-center text-white'
-      >
-        <Cloud className='size-4' />
+      <span className='pointer-events-none absolute right-12 top-1/2 -translate-y-1/2 rounded-sm border border-neutral-200 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-neutral-500 dark:border-neutral-700 dark:text-neutral-400'>
+        Cloud
       </span>
       {summary.locked ? (
         <span
           aria-label={LOCKED_TOOLTIP}
-          className='pointer-events-none absolute right-2 top-7 flex size-6 items-center justify-center rounded-md bg-neutral-900/80 text-white'
+          className='pointer-events-none absolute right-2 top-1/2 flex size-6 -translate-y-1/2 items-center justify-center rounded-md bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300'
         >
           <Lock className='size-3.5' />
         </span>
@@ -144,13 +140,14 @@ export const CloudProjectCard = ({ summary }: { summary: CloudProjectSummary }) 
 export const CloudProjectPlaceholder = () => (
   <div
     aria-hidden
-    className='h-[120px] w-[168px] animate-pulse overflow-hidden rounded-lg bg-neutral-200 dark:bg-neutral-800'
+    className='h-[72px] w-full animate-pulse border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'
   >
-    <div className='h-[25px] w-[60%] rounded-br-lg bg-neutral-300 dark:bg-neutral-700' />
-    <div className='flex h-[95px] flex-col justify-end gap-2 p-3'>
-      <div className='h-3 w-[55%] rounded bg-neutral-300 dark:bg-neutral-700' />
-      <div className='h-2 w-[75%] rounded bg-neutral-300/70 dark:bg-neutral-700/70' />
-      <div className='h-2 w-[40%] rounded bg-neutral-300/50 dark:bg-neutral-700/50' />
+    <div className='flex h-full items-center gap-3 px-3'>
+      <div className='size-10 rounded-md bg-neutral-200 dark:bg-neutral-800' />
+      <div className='flex flex-1 flex-col gap-2'>
+        <div className='h-3 w-36 rounded-sm bg-neutral-200 dark:bg-neutral-800' />
+        <div className='h-2 w-52 rounded-sm bg-neutral-100 dark:bg-neutral-900' />
+      </div>
     </div>
   </div>
 )

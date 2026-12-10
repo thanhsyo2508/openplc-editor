@@ -9,6 +9,7 @@ import {
   type BlockVariant,
   buildRungFromSpec,
   type LadderElementSpec,
+  type LadderLinearElementSpec,
   rungToSpec,
 } from '../../../store/slices/ladder/utils/rung-spec'
 import { scheduleFlowWriteBack } from '../../../store/slices/shared/flow-writeback'
@@ -763,8 +764,28 @@ function validateElements(
 ): string[] {
   const errors: string[] = []
   const seenInstances = new Map<string, string>()
+  const linearElements: LadderLinearElementSpec[] = []
 
   elements.forEach((element, index) => {
+    if (element.kind !== 'parallel') {
+      linearElements.push(element)
+      return
+    }
+    if (!Array.isArray(element.branches) || element.branches.length !== 2 || element.branches.some((branch) => !Array.isArray(branch) || branch.length === 0)) {
+      errors.push(`Element ${index + 1}: parallel requires exactly two non-empty branches`)
+      return
+    }
+    element.branches.forEach((branch, branchIndex) => branch.forEach((branchElement, elementIndex) => {
+      const candidate = branchElement as LadderElementSpec
+      if (candidate.kind === 'parallel') {
+        errors.push(`Element ${index + 1}, branch ${branchIndex + 1}, element ${elementIndex + 1}: nested parallel is not supported`)
+      } else {
+        linearElements.push(candidate)
+      }
+    }))
+  })
+
+  linearElements.forEach((element, index) => {
     const n = index + 1
 
     if (element.kind === 'contact' || element.kind === 'coil') {
@@ -840,7 +861,7 @@ function planInstanceVariables(
   pous: PLCPou[],
 ): PLCVariable[] {
   const planned: PLCVariable[] = []
-  for (const element of elements) {
+  for (const element of elements.flatMap((item) => (item.kind === 'parallel' ? item.branches.flat() : [item]))) {
     if (element.kind !== 'block' || !element.instanceName) continue
 
     const blockVariant = resolveBlockVariant(element.blockType, libraries, pous)
@@ -969,7 +990,7 @@ function executeReadLadderDiagram(store: OpenPLCStore, input: ReadLadderDiagramI
   const lines = rungs.map((rung, index) => {
     const spec = rungToSpec(rung)
     const note = spec.truncated
-      ? ' (truncated — contains a parallel or block-pin branch these tools cannot read yet; update_rung will refuse it)'
+      ? ' (truncated — contains unsupported nested, malformed, or block-pin wiring; update_rung will refuse it)'
       : ''
     const comment = spec.comment ? ` — ${spec.comment}` : ''
     return `Rung ${index + 1} [id=${rung.id}]${comment}${note}:\n${JSON.stringify(spec.elements)}`
@@ -1046,7 +1067,7 @@ function executeUpdateRung(store: OpenPLCStore, input: UpdateRungInput): ToolRes
   if (rungToSpec(existingRungs[targetIndex]).truncated) {
     return {
       success: false,
-      message: `Rung "${input.rungId}" contains parallel or block-pin branches these tools cannot represent yet, so it cannot be updated without losing logic. Ask the user to edit it in the editor, or add a new rung instead.`,
+      message: `Rung "${input.rungId}" contains wiring these tools cannot represent yet, so it cannot be updated without losing logic. Ask the user to edit it in the editor, or add a new rung instead.`,
     }
   }
 

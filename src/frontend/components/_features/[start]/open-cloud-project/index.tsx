@@ -1,5 +1,5 @@
 /**
- * Browse the Autonomy Edge folder tree and open a project from it — the same
+ * Browse the cloud folder tree and open a project from it — the same
  * structure Edge's own sidebar shows, so a user who filed projects into folders
  * finds them where they put them instead of hunting through "the five most
  * recent" on the start screen.
@@ -133,13 +133,13 @@ const OpenCloudProjectModal = ({ open, onOpenChange }: OpenCloudProjectModalProp
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className='flex h-[560px] max-h-[92vh] w-[760px] select-none flex-col gap-0 overflow-hidden rounded-xl px-7 py-6'>
+      <ModalContent className='flex h-[560px] max-h-[92vh] w-[760px] select-none flex-col gap-0 overflow-hidden rounded-md px-5 py-5'>
         <div className='mb-4 flex items-center gap-3'>
-          <span className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-blue-500/10 text-brand'>
+          <span className='flex size-8 shrink-0 items-center justify-center rounded-md border border-neutral-200 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300'>
             <CloudDownload className='size-5' />
           </span>
           <ModalTitle className='text-xl font-normal text-neutral-900 dark:text-neutral-100'>
-            Open from Autonomy Edge
+            Open cloud project
           </ModalTitle>
         </div>
 
@@ -150,7 +150,7 @@ const OpenCloudProjectModal = ({ open, onOpenChange }: OpenCloudProjectModalProp
         ) : folders.status === 'signed-out' ? (
           <div className='flex flex-1 flex-col items-center justify-center gap-4 text-center'>
             <p className='max-w-md text-sm text-neutral-600 dark:text-neutral-400'>
-              Sign in with your Autonomy Edge account to browse your cloud projects.
+              Sign in to browse your cloud projects.
             </p>
             <button
               type='button'
@@ -162,14 +162,14 @@ const OpenCloudProjectModal = ({ open, onOpenChange }: OpenCloudProjectModalProp
           </div>
         ) : folders.status !== 'ok' ? (
           <p className='flex flex-1 items-center justify-center text-sm text-neutral-600 dark:text-neutral-400'>
-            Could not reach Autonomy Edge. Your local projects are unaffected.
+            Could not reach the cloud service. Your local projects are unaffected.
           </p>
         ) : (
           <div className='flex min-h-0 flex-1 gap-4'>
             {/* Folders */}
             <nav
               aria-label='Folders'
-              className='flex w-[280px] shrink-0 flex-col gap-0.5 overflow-y-auto rounded-lg border border-neutral-200 p-2 dark:border-neutral-800'
+              className='flex w-[280px] shrink-0 flex-col gap-0.5 overflow-y-auto border-r border-neutral-200 pr-2 dark:border-neutral-800'
             >
               {folderList.map((folder) => {
                 const selected = folder.id === selectedFolderId
@@ -204,7 +204,7 @@ const OpenCloudProjectModal = ({ open, onOpenChange }: OpenCloudProjectModalProp
             {/* Projects in the selected folder */}
             <section
               aria-label={selectedFolder ? `Projects in ${selectedFolder.name}` : 'Projects'}
-              className='flex min-w-0 flex-1 flex-col gap-1 overflow-y-auto rounded-lg border border-neutral-200 p-2 dark:border-neutral-800'
+              className='flex min-w-0 flex-1 flex-col gap-1 overflow-y-auto pl-2'
             >
               {projects === null ? (
                 <div className='flex flex-1 items-center justify-center gap-2 text-sm text-neutral-500' role='status'>

@@ -136,8 +136,8 @@ export function DiffViewerEditor() {
 
   // Card chrome + header identical to the commit-details (history) page panel.
   return (
-    <div className='flex h-full w-full flex-col p-2'>
-      <div className='flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg border-2 border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'>
+    <div className='flex h-full w-full flex-col'>
+      <div className='flex min-h-0 flex-1 flex-col overflow-hidden border-y border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-950'>
         <div className='flex shrink-0 items-center gap-2 border-b border-neutral-200 px-3 py-2 dark:border-neutral-800'>
           <p className='flex-1 truncate font-mono text-xs text-neutral-600 dark:text-neutral-400'>{filePath}</p>
           {headReady && (

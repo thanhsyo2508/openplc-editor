@@ -186,7 +186,7 @@ describe('when it cannot proceed', () => {
 
     renderModal()
 
-    expect(await screen.findByText(/Sign in to your Autonomy Edge account/i)).not.toBeNull()
+    expect(await screen.findByText(/Sign in to publish this project/i)).not.toBeNull()
     expect(screen.queryByRole('radio', { name: /Root/ })).toBeNull()
     expect(uploadButton().disabled).toBe(true)
   })

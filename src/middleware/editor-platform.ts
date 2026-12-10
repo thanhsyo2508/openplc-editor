@@ -87,7 +87,7 @@ export function createEditorPorts(store: OpenPLCStore): PlatformPorts {
     navigation: createEditorNavigationAdapter(store),
     library: createEditorLibraryAdapter(),
     stlibSource: createEditorStlibSourceAdapter(),
-    edgeAccount: editorEdgeAccountPort,
+    edgeAccount: EDITOR_CAPABILITIES.hasEdgeAccount ? editorEdgeAccountPort : undefined,
     editSession: editorEditSessionPort,
     appUpdate: createEditorAppUpdateAdapter(),
     ai: createEditorAIAdapter({

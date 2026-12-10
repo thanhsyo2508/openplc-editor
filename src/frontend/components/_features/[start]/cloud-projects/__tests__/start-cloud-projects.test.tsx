@@ -135,9 +135,9 @@ const LOCAL = {
   createdAt: '2026-08-01T00:00:00.000Z',
 }
 
-const SIGN_IN_COPY = /^Sign in with your Autonomy Edge account$/i
+const SIGN_IN_COPY = /^Sign in to your account to access cloud projects$/i
 const LOADING = { name: /loading cloud projects/i }
-const CLOUD_MARK = 'Autonomy Edge project'
+const CLOUD_MARK = 'Cloud'
 
 const lastToast = () => getMemoryState().toasts[0]
 
@@ -159,7 +159,7 @@ describe('cloud projects on the start screen', () => {
 
     expect(await screen.findByText(PROJECT.name)).not.toBeNull()
     expect(screen.queryByText('Projects')).not.toBeNull()
-    expect(screen.queryByText(/Autonomy Edge Cloud Projects/i)).toBeNull()
+    expect(screen.queryByText(/Cloud Projects/i)).toBeNull()
     expect(listRecentCloudProjects).toHaveBeenCalledWith(5)
   })
 
@@ -255,13 +255,13 @@ describe('cloud projects on the start screen', () => {
   it('reports a failed open with the reason the adapter gave', async () => {
     openProjectByPath.mockResolvedValueOnce({
       success: false,
-      error: { title: 'x', description: 'Autonomy Edge answered 403.' },
+      error: { title: 'x', description: 'Cloud service returned status 403.' },
     })
 
     renderSection({ searchNameFilterValue: '' })
     await userEvent.click(await screen.findByText(PROJECT.name))
 
-    await waitFor(() => expect(lastToast()?.description).toBe('Autonomy Edge answered 403.'))
+    await waitFor(() => expect(lastToast()?.description).toBe('Cloud service returned status 403.'))
   })
 
   describe('each state says its own thing, above the grid', () => {
@@ -312,7 +312,7 @@ describe('cloud projects on the start screen', () => {
 
       renderSection({ searchNameFilterValue: '' })
 
-      expect(await screen.findByText(/Could not reach Autonomy Edge/i)).not.toBeNull()
+      expect(await screen.findByText(/Could not reach the cloud service/i)).not.toBeNull()
       expect(screen.queryByText(SIGN_IN_COPY)).toBeNull()
       expect(screen.queryByText(/local projects below are unaffected/i)).not.toBeNull()
     })
@@ -322,7 +322,7 @@ describe('cloud projects on the start screen', () => {
 
       renderSection({ searchNameFilterValue: '' })
 
-      expect(await screen.findByText(/Could not reach Autonomy Edge/i)).not.toBeNull()
+      expect(await screen.findByText(/Could not reach the cloud service/i)).not.toBeNull()
     })
 
     it('does NOT tell a signed-in user with no projects to sign in', async () => {
@@ -390,7 +390,7 @@ describe('cloud projects on the start screen', () => {
       // A main process predating the feature; no sign-in offered since it can't help.
       await waitFor(() => expect(screen.queryByRole('status', LOADING)).toBeNull())
       expect(screen.queryByText(SIGN_IN_COPY)).toBeNull()
-      expect(screen.queryByText(/Could not reach Autonomy Edge/i)).toBeNull()
+      expect(screen.queryByText(/Could not reach the cloud service/i)).toBeNull()
     })
   })
 

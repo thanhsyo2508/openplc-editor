@@ -8,7 +8,15 @@ import { FolderIcon } from '../../../../../assets/icons/interface/Folder'
 import { cn } from '../../../../../utils/cn'
 import { NewProjectStore } from '../store'
 
-const Step1 = ({ onNext, onClose }: { onNext: () => void; onClose: () => void }) => {
+const Step1 = ({
+  onNext,
+  onClose,
+  totalSteps,
+}: {
+  onNext: () => void
+  onClose: () => void
+  totalSteps: number
+}) => {
   const { handleSubmit, setValue } = useForm<{ type: string }>()
 
   const handleUpdateForm = NewProjectStore((state) => state.setFormData)
@@ -41,61 +49,65 @@ const Step1 = ({ onNext, onClose }: { onNext: () => void; onClose: () => void })
 
   return (
     <>
-      <div className='relative flex select-none items-center justify-center pb-12 pt-2'>
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 border-blue-500 bg-white text-blue-500 dark:bg-neutral-950 '>
+      <div role='group' aria-label={`Step 1 of ${totalSteps}`} className='relative flex select-none items-center justify-center pb-6 pt-2'>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-brand bg-brand text-xs font-semibold text-white'>
           1
         </div>
-        <div className='h-[2px] w-12 bg-gray-500'></div>
-
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100'>
+        <div className='h-px w-12 bg-neutral-300 dark:bg-neutral-700'></div>
+        <div className='z-10 flex size-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-xs font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900'>
           2
         </div>
-        <div className='h-[2px] w-12 bg-gray-500'></div>
-
-        <div className='z-10 flex h-12 w-12 items-center justify-center rounded-full border-2 bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100'>
-          3
-        </div>
+        {totalSteps > 2 && (
+          <>
+            <div className='h-px w-12 bg-neutral-300 dark:bg-neutral-700'></div>
+            <div className='z-10 flex size-8 items-center justify-center rounded-full border border-neutral-300 bg-white text-xs font-medium text-neutral-500 dark:border-neutral-700 dark:bg-neutral-900'>
+              3
+            </div>
+          </>
+        )}
       </div>
 
       <form onSubmit={handleSubmit(handleFormSubmit)} className='flex flex-grow flex-col justify-between'>
         <div>
-          <h2 className='mb-8 select-none text-center text-lg font-semibold text-neutral-1000 dark:text-white'>
-            What type of project will you be working on? *
+          <h2 className='mb-5 select-none text-left text-sm font-semibold text-neutral-900 dark:text-neutral-100'>
+            Choose a project type
           </h2>
 
-          <div className='flex w-full justify-around'>
+          <div className='flex w-full gap-3'>
             <button
               type='button'
-              className={`flex h-10 w-40 items-center justify-center rounded-md border-2 ${
+              className={`flex h-14 flex-1 items-center justify-start gap-3 rounded-sm border px-3 text-left text-[13px] font-medium transition-colors ${
                 selected === 'plc-project'
-                  ? 'border-blue-300 bg-blue-300 text-white dark:border-neutral-600 dark:bg-neutral-600'
-                  : 'border-transparent bg-gray-200 text-black hover:border-blue-500 hover:dark:border-neutral-600'
+                  ? 'border-brand bg-blue-50 text-neutral-900 dark:bg-blue-950/30 dark:text-white'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-600'
               }`}
               onClick={() => handleSelectType('plc-project')}
             >
-              <FolderIcon className='mr-2' /> PLC Project
+              <FolderIcon className='size-5 shrink-0' />
+              <span>PLC project</span>
             </button>
 
             <button
               type='button'
-              className={`flex h-10 w-40 items-center justify-center rounded-md border-2 ${
+              className={`flex h-14 flex-1 items-center justify-start gap-3 rounded-sm border px-3 text-left text-[13px] font-medium transition-colors ${
                 selected === 'plc-library'
-                  ? 'border-blue-300 bg-blue-300 text-white dark:border-neutral-600 dark:bg-neutral-600'
-                  : 'border-transparent bg-gray-200 text-black hover:border-blue-500 hover:dark:border-neutral-600'
+                  ? 'border-brand bg-blue-50 text-neutral-900 dark:bg-blue-950/30 dark:text-white'
+                  : 'border-neutral-200 bg-white text-neutral-700 hover:border-neutral-400 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:border-neutral-600'
               }`}
               onClick={() => handleSelectType('plc-library')}
             >
-              <BookIcon className='mr-2' /> Library
+              <BookIcon className='size-5 shrink-0' />
+              <span>Library</span>
             </button>
           </div>
         </div>
 
-        <div className='flex flex-row justify-center space-x-4'>
+        <div className='flex flex-row justify-end gap-2 border-t border-neutral-200 pt-4 dark:border-neutral-800'>
           <button
             type='button'
             onClick={handleCancel}
             className={cn(
-              'h-8 w-52 items-center rounded-lg bg-neutral-100 text-center font-medium text-neutral-1000 dark:bg-neutral-850 dark:text-neutral-100',
+              'h-9 w-28 items-center rounded-sm border border-neutral-300 bg-white text-center text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800',
             )}
           >
             Cancel
@@ -103,8 +115,8 @@ const Step1 = ({ onNext, onClose }: { onNext: () => void; onClose: () => void })
 
           <button
             type='submit'
-            className={`h-8 w-52 items-center rounded-lg text-center font-medium text-white ${
-              selected ? 'bg-brand' : 'cursor-not-allowed bg-brand opacity-50'
+            className={`h-9 w-28 items-center rounded-sm text-center text-xs font-semibold text-white transition-colors ${
+              selected ? 'bg-brand hover:bg-blue-700' : 'cursor-not-allowed bg-brand opacity-50'
             }`}
             disabled={!selected}
           >

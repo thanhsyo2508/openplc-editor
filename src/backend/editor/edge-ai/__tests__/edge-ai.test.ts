@@ -441,7 +441,7 @@ describe('streaming an answer', () => {
     await settle()
 
     // A proxy's own throttling must not open an exhaustion modal with nothing in it.
-    expect(sink.failures).toEqual([{ kind: 'http', status: 429, message: 'Autonomy Edge answered 429.' }])
+    expect(sink.failures).toEqual([{ kind: 'http', status: 429, message: 'Cloud service returned status 429.' }])
   })
 
   it('renews once and retries when a live-looking token is refused', async () => {
@@ -626,7 +626,7 @@ describe('the buffered routes', () => {
     // prevents.
     await expect(fetchAiEntitlements()).resolves.toEqual({
       ok: false,
-      failure: { kind: 'http', status: 200, message: 'Autonomy Edge returned an unreadable response.' },
+      failure: { kind: 'http', status: 200, message: 'Cloud service returned an unreadable response.' },
     })
   })
 

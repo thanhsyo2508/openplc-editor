@@ -67,11 +67,11 @@ const EdgeAccountMenu = ({
           side={side}
           align='end'
           sideOffset={12}
-          className='z-50 w-72 rounded-lg border border-neutral-200 bg-white p-1.5 shadow-lg dark:border-neutral-800 dark:bg-neutral-900'
+          className='z-50 w-72 rounded-md border border-neutral-200 bg-white p-1.5 shadow-md dark:border-neutral-800 dark:bg-neutral-900'
         >
           {/* blue-500/5 rather than brand/5: `brand` is a var() holding a hex, and
               Tailwind 3 cannot apply an opacity modifier to that. */}
-          <div className='flex items-center gap-3 rounded-md border border-blue-500/20 bg-blue-500/5 px-3 py-2.5'>
+          <div className='flex items-center gap-3 border-b border-neutral-200 px-3 py-2.5 dark:border-neutral-800'>
             <EdgeAvatar
               className='size-10'
               name={user.name}

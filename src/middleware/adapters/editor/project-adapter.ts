@@ -246,7 +246,7 @@ async function classifyCloudWrite(answer: unknown, account: EdgeAccountPort): Pr
   const parsed = CloudWriteAnswerSchema.safeParse(answer)
   const result: SaveResult = parsed.success
     ? parsed.data
-    : { success: false, error: 'Autonomy Edge answered in a way this build cannot read.' }
+    : { success: false, error: 'Cloud service returned an answer this build cannot read.' }
 
   if (result.success) {
     return result
@@ -278,7 +278,7 @@ async function readCloudProjectFiles(projectId: string): Promise<RawProjectFiles
       success: false,
       error: {
         title: 'Failed to open project',
-        description: error instanceof Error ? error.message : 'Autonomy Edge could not be reached.',
+        description: error instanceof Error ? error.message : 'Cloud service could not be reached.',
       },
     }),
   )
@@ -291,7 +291,7 @@ const NO_CLOUD_WRITE_CHANNEL = {
 
 const cloudWriteFailure = (error: unknown): SaveResult => ({
   success: false,
-  error: error instanceof Error ? error.message : 'The save could not be sent to Autonomy Edge.',
+  error: error instanceof Error ? error.message : 'The save could not be sent to the cloud service.',
 })
 
 /** A failed cloud write asks `account` whether a session still exists. */
@@ -500,7 +500,7 @@ export function createEditorProjectAdapter(
       if (typeof window.bridge.edgeUploadProject !== 'function') {
         return {
           status: 'failed',
-          failure: { reason: 'unreadable', message: 'This build of the editor cannot publish to Autonomy Edge.' },
+          failure: { reason: 'unreadable', message: 'This build of the editor cannot publish cloud projects.' },
         }
       }
 
@@ -519,7 +519,7 @@ export function createEditorProjectAdapter(
         ? parsed.data
         : {
             status: 'failed',
-            failure: { reason: 'unreachable', message: 'Autonomy Edge answered in a way this build cannot read.' },
+            failure: { reason: 'unreachable', message: 'Cloud service returned an answer this build cannot read.' },
           }
     },
 

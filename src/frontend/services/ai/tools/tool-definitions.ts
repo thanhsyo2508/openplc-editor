@@ -3,7 +3,7 @@ import type { AIToolDefinition } from '../types'
 export const createPouTool: AIToolDefinition = {
   name: 'create_pou',
   description:
-    'Create a new POU (Program Organization Unit) in the project. Supports textual languages (ST, IL, Python, C++) and Ladder Diagram (LD). FBD is not supported yet — explain to the user that it must be created manually. IMPORTANT: The "body" field must contain ONLY executable code — do NOT include VAR declarations, PROGRAM/FUNCTION/FUNCTION_BLOCK headers, or END keywords. Variables must be created separately using the create_variable tool. For language "ld", omit "body" — build the diagram afterward with add_rung.',
+    'Create a new POU (Program Organization Unit) in the project. Supports textual languages (ST, IL, Python, C++) and Ladder Diagram (LD). FBD is not supported yet — explain to the user that it must be created manually. IMPORTANT: The "body" field must contain ONLY executable code — do NOT include VAR declarations, PROGRAM/FUNCTION/FUNCTION_BLOCK headers, or END keywords. Variables must be created separately using the create_variable tool. For language "ld", omit "body", create every requested rung with add_rung, then use read_ladder_diagram to verify the result before saying the POU is complete.',
   input_schema: {
     type: 'object',
     properties: {
@@ -258,7 +258,7 @@ export const deleteDatatypeTool: AIToolDefinition = {
  * Shared `elements[]` vocabulary for add_rung/update_rung — a discriminated union on `kind`.
  * No pixels, no handle ids: contacts/coils reference an existing BOOL variable by name, blocks
  * reference a block type by name plus an optional instance name and pin bindings. Parallel
- * branches are not supported yet (see AI_LADDER_GENERATION_PLAN.md).
+ * elements describe two non-empty contact/coil paths.
  */
 const ladderElementsSchema = {
   type: 'array',
@@ -333,6 +333,35 @@ const ladderElementsSchema = {
         },
         required: ['kind', 'blockType'],
       },
+      {
+        type: 'object',
+        properties: {
+          kind: { type: 'string', enum: ['parallel'] },
+          branches: {
+            type: 'array',
+            minItems: 2,
+            maxItems: 2,
+            items: {
+              type: 'array',
+              minItems: 1,
+              items: {
+                type: 'object',
+                properties: {
+                  kind: { type: 'string', enum: ['contact', 'coil'] },
+                  variable: { type: 'string' },
+                  variant: {
+                    type: 'string',
+                    enum: ['default', 'negated', 'risingEdge', 'fallingEdge', 'set', 'reset'],
+                  },
+                },
+                required: ['kind', 'variable'],
+              },
+            },
+            description: 'Exactly two parallel paths, each containing one or more contacts/coils.',
+          },
+        },
+        required: ['kind', 'branches'],
+      },
     ],
   },
   description: 'Ordered list of rung elements, left to right.',
@@ -341,7 +370,7 @@ const ladderElementsSchema = {
 export const readLadderDiagramTool: AIToolDefinition = {
   name: 'read_ladder_diagram',
   description:
-    "Read a Ladder Diagram POU as a logical spec: every rung's id, comment, and ordered elements (contacts, coils, blocks). Call this before add_rung/update_rung to see existing rung ids and current wiring.",
+    "Read a Ladder Diagram POU as a logical spec: every rung's id, comment, and ordered elements (contacts, coils, blocks, and two-path parallel groups). Call this before add_rung/update_rung to see existing rung ids and current wiring.",
   input_schema: {
     type: 'object',
     properties: {
@@ -354,7 +383,7 @@ export const readLadderDiagramTool: AIToolDefinition = {
 export const addRungTool: AIToolDefinition = {
   name: 'add_rung',
   description:
-    'Add a new rung to a Ladder Diagram POU. Variables referenced by contacts/coils must already exist (create them with create_variable first) and must be BOOL.',
+    'Add a new rung to a Ladder Diagram POU. Variables referenced by contacts/coils must already exist (create them with create_variable first) and must be BOOL. For a self-holding circuit, represent the start and seal-in contacts as a parallel element: {"kind":"parallel","branches":[[{"kind":"contact","variable":"Start"}],[{"kind":"contact","variable":"Motor"}]]}; put stop/overload contacts after that element in the series list. Never flatten parallel logic into a single contacts list. After adding rungs, call read_ladder_diagram and confirm every requested rung and branch is present.',
   input_schema: {
     type: 'object',
     properties: {
@@ -405,6 +434,51 @@ export const readProjectStateTool: AIToolDefinition = {
   },
 }
 
+export const runSimulatorTestTool: AIToolDefinition = {
+  name: 'run_simulator_test',
+  description:
+    'Compile the current project for the OpenPLC Simulator, then execute a bounded input/output test using its debugger. Use the active LD POU name. Each step forces only declared Input variables, waits for every expected value, and records sampled values. This never connects to physical hardware. Before running, explain the scenario briefly; after the run, report PASS, FAIL, or why it could not run. Prefer a generated ST body and Ladder rung layout when describing the result.',
+  input_schema: {
+    type: 'object',
+    properties: {
+      name: { type: 'string', description: 'Short name for this test run.' },
+      pouName: { type: 'string', description: 'Program POU to test; must have one instance on a cyclic task.' },
+      steps: {
+        type: 'array',
+        minItems: 1,
+        maxItems: 20,
+        description: 'Each step sets simulator inputs, then polls expected values until they match or time out.',
+        items: {
+          type: 'object',
+          properties: {
+            name: { type: 'string' },
+            inputs: { type: 'object', description: 'Input variable name to value, e.g. {"Start": true}.' },
+            expect: { type: 'object', description: 'Variable name to required value, e.g. {"Motor": true}.' },
+            waitMs: {
+              type: 'integer',
+              minimum: 0,
+              maximum: 30000,
+              description: 'Wait when no expect values are provided.',
+            },
+            timeoutMs: { type: 'integer', minimum: 100, maximum: 30000, description: 'Per-step output deadline.' },
+          },
+          required: ['name'],
+        },
+      },
+    },
+    required: ['name', 'pouName', 'steps'],
+  },
+}
+
+export const readSimulatorTestHistoryTool: AIToolDefinition = {
+  name: 'read_simulator_test_history',
+  description: 'Read the latest saved simulator test reports for the active project, or one report by id.',
+  input_schema: {
+    type: 'object',
+    properties: { runId: { type: 'string', description: 'Optional run id to read one saved report.' } },
+  },
+}
+
 const readPouBodyTool: AIToolDefinition = {
   name: 'read_pou_body',
   description:
@@ -432,6 +506,8 @@ export const AI_TOOLS: AIToolDefinition[] = [
   updateDatatypeTool,
   deleteDatatypeTool,
   readProjectStateTool,
+  runSimulatorTestTool,
+  readSimulatorTestHistoryTool,
   readPouBodyTool,
   readLadderDiagramTool,
   addRungTool,

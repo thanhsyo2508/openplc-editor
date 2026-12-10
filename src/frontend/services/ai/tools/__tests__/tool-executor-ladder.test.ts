@@ -181,6 +181,36 @@ describe('read_ladder_diagram', () => {
     expect(result.message).toContain('"kind":"coil"')
   })
 
+  it('creates, reads and updates a two-path self-hold rung', async () => {
+    createLdPou('Main')
+    createVariable('Main', 'Start')
+    createVariable('Main', 'Stop')
+    createVariable('Main', 'Motor')
+    const elements = [
+      {
+        kind: 'parallel',
+        branches: [
+          [{ kind: 'contact', variable: 'Start' }],
+          [{ kind: 'contact', variable: 'Motor' }],
+        ],
+      },
+      { kind: 'contact', variable: 'Stop', variant: 'negated' },
+      { kind: 'coil', variable: 'Motor' },
+    ]
+
+    const added = await executeTool(store, 'add_rung', { pouName: 'Main', elements })
+    expect(added.success).toBe(true)
+
+    const read = await executeTool(store, 'read_ladder_diagram', { pouName: 'Main' })
+    expect(read.success).toBe(true)
+    expect(read.message).toContain('"kind":"parallel"')
+    expect(read.message).not.toContain('truncated')
+
+    const rungId = getRungs('Main')[0].id
+    const updated = await executeTool(store, 'update_rung', { pouName: 'Main', rungId, elements })
+    expect(updated.success).toBe(true)
+  })
+
   it('flags a rung as truncated when it contains a parallel branch', async () => {
     createLdPou('Main')
     await executeTool(store, 'add_rung', { pouName: 'Main', elements: [] })

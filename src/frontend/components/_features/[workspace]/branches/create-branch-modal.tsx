@@ -86,7 +86,7 @@ export function CreateBranchModal({ isOpen, projectId, onClose, onCreated }: Cre
   return (
     <div className='fixed inset-0 z-50 flex items-center justify-center'>
       <div className='absolute inset-0 bg-black/40' onClick={onClose} />
-      <div className='relative w-80 rounded-lg border border-neutral-200 bg-white p-5 shadow-xl dark:border-neutral-700 dark:bg-neutral-900'>
+      <div className='relative w-80 rounded-md border border-neutral-200 bg-white p-5 shadow-md dark:border-neutral-700 dark:bg-neutral-900'>
         <h3 className='mb-3 text-sm font-semibold text-neutral-900 dark:text-neutral-100'>Create Branch</h3>
         <form onSubmit={handleSubmit}>
           <input

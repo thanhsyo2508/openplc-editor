@@ -155,7 +155,7 @@ const RuntimeDiscoverDevicesModal = () => {
                       className={cn(
                         'flex w-full flex-col items-start gap-0.5 px-3 py-2 text-left text-sm',
                         isSelected
-                          ? 'bg-brand/20 dark:bg-brand/30 font-bold shadow-[inset_3px_0_0_var(--primary-default)]'
+                          ? 'border-l-2 border-neutral-900 bg-neutral-100 font-semibold dark:border-neutral-100 dark:bg-neutral-850'
                           : 'text-neutral-850 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-850',
                       )}
                     >

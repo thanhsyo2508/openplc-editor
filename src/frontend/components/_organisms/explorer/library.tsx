@@ -95,7 +95,7 @@ const Library = ({
       <div id='library-actions-container' className='relative z-10 my-3 flex w-full justify-normal gap-2 pl-2'>
         <div
           id='library-name-container'
-          className='flex h-8 w-full flex-1 cursor-default select-none items-center justify-start rounded-lg bg-neutral-100 px-1.5 dark:bg-brand-dark'
+          className='flex h-8 w-full flex-1 cursor-default select-none items-center justify-start border-b border-neutral-200 bg-neutral-50 px-1.5 dark:border-neutral-800 dark:bg-neutral-900'
         >
           <BookIcon size='sm' />
           <span
@@ -110,13 +110,13 @@ const Library = ({
 
         <div
           id='search-container'
-          className={`relative flex h-8 items-center justify-start overflow-hidden rounded-lg transition-all duration-500 ease-in-out ${
+          className={`relative flex h-8 items-center justify-start overflow-hidden border-b border-neutral-200 transition-all duration-300 ease-in-out dark:border-neutral-800 ${
             isSearchActive ? 'w-full' : 'w-10'
           }`}
         >
           {shouldRenderInput && (
             <div
-              className={`absolute left-0 flex w-full items-center justify-between bg-neutral-100 transition-opacity duration-500 ease-in-out dark:bg-brand-dark ${
+              className={`absolute left-0 flex w-full items-center justify-between bg-neutral-50 transition-opacity duration-300 ease-in-out dark:bg-neutral-900 ${
                 isSearchActive ? 'opacity-100' : 'opacity-0'
               }`}
             >
@@ -124,17 +124,17 @@ const Library = ({
                 id='Search-File'
                 type='text'
                 placeholder='Search'
-                className='h-8 w-full bg-neutral-100 px-2 font-caption text-xs font-medium focus:outline-none dark:bg-brand-dark'
+                className='h-8 w-full bg-neutral-50 px-2 font-caption text-xs font-medium focus:outline-none dark:bg-neutral-900'
                 value={filterText}
                 onChange={handleFilterChange}
                 ref={inputRef}
               />
             </div>
           )}
-          <div className='absolute right-0 flex h-8 w-10 flex-shrink-0 items-center justify-center bg-brand'>
+          <div className='absolute right-0 flex h-8 w-10 flex-shrink-0 items-center justify-center bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-300'>
             {isSearchActive ? (
               <CloseIcon
-                className='w-4 cursor-pointer stroke-white'
+                className='w-4 cursor-pointer stroke-current'
                 onClick={() => {
                   setFilterText('')
                   setIsSearchActive(false)

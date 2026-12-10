@@ -31,10 +31,10 @@ function describeFailure(failure: UploadProjectFailure): string {
     case 'unreadable':
       return failure.message
     case 'signed-out':
-      return 'Your Autonomy Edge session ended. Sign in again and retry.'
+      return 'Your session ended. Sign in again and retry.'
     case 'unreachable':
       // Deliberately not "the upload failed": it may well have succeeded.
-      return 'Autonomy Edge could not be reached, so it is unclear whether the project was created. Check Autonomy Edge before trying again.'
+      return 'The cloud service could not be reached, so it is unclear whether the project was created. Check your cloud projects before trying again.'
     case 'rejected':
       return failure.message
     default: {
@@ -95,7 +95,7 @@ const UploadToCloudModal = ({ open, onOpenChange, projectPath, projectName, onUp
     }
 
     if (!project.uploadProjectToCloud) {
-      setError('This build of the editor cannot publish to Autonomy Edge.')
+      setError('This build of the editor cannot publish cloud projects.')
 
       return
     }
@@ -128,15 +128,15 @@ const UploadToCloudModal = ({ open, onOpenChange, projectPath, projectName, onUp
 
   return (
     <Modal open={open} onOpenChange={onOpenChange}>
-      <ModalContent className='flex h-fit max-h-[92vh] w-[440px] select-none flex-col gap-0 overflow-y-auto rounded-xl px-7 py-6'>
-        <span className='mx-auto mb-3 flex size-10 items-center justify-center rounded-lg bg-blue-500/10 text-brand'>
+      <ModalContent className='flex h-fit max-h-[92vh] w-[440px] select-none flex-col gap-0 overflow-y-auto rounded-md px-5 py-5'>
+        <span className='mx-auto mb-3 flex size-8 items-center justify-center rounded-md border border-neutral-200 text-neutral-600 dark:border-neutral-800 dark:text-neutral-300'>
           <CloudUpload className='size-5' />
         </span>
         <ModalTitle className='text-center text-xl font-normal text-neutral-900 dark:text-neutral-100'>
-          Upload to Autonomy Edge
+          Upload to cloud
         </ModalTitle>
         <p className='mb-5 mt-1 text-center text-sm text-neutral-600 dark:text-neutral-400'>
-          This project stays on your computer. A copy is created on Autonomy Edge.
+          This project stays on your computer. A copy is uploaded to your cloud workspace.
         </p>
 
         {folders === null ? (
@@ -146,12 +146,12 @@ const UploadToCloudModal = ({ open, onOpenChange, projectPath, projectName, onUp
           </div>
         ) : folders.status === 'signed-out' ? (
           <p className='py-6 text-center text-sm text-neutral-600 dark:text-neutral-400'>
-            Sign in to your Autonomy Edge account to publish this project.
+            Sign in to publish this project.
           </p>
         ) : folders.status === 'unreachable' ? (
           <div className='flex flex-col items-center gap-3 py-6'>
             <p className='text-center text-sm text-neutral-600 dark:text-neutral-400'>
-              Autonomy Edge could not be reached. Your project on this computer is unaffected.
+              The cloud service could not be reached. Your project on this computer is unaffected.
             </p>
             <button
               type='button'

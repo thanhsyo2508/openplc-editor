@@ -15,7 +15,7 @@ import { MenuItem } from '../menu'
 
 /** Shared row geometry so the signed-in and signed-out rows cannot drift apart. */
 const ROW_CLASSES =
-  'flex h-12 w-full min-w-48 items-center gap-3 px-5 py-3 font-caption text-xl font-medium text-neutral-1000 dark:text-white'
+  'flex h-10 w-full min-w-0 items-center gap-3 px-3 py-2 font-caption text-[13px] font-medium text-neutral-300'
 
 /** `size-5`, not the avatar's own `size-7` default — here it must line up with the other row icons. */
 const LEADING_GLYPH_CLASSES = 'size-5'
@@ -33,7 +33,7 @@ const StartAccountSection = () => {
   } = useEdgeAccount(caps.hasEdgeAccount, edgeAccount)
   const [dialogOpen, setDialogOpen] = useState(false)
 
-  // `hasEdgeAccount`, not `hasAuthentication`: autonomy-node is authenticated too but
+  // `hasEdgeAccount`, not `hasAuthentication`: another host may be authenticated too but
   // has no Edge account endpoints.
   if (!caps.hasEdgeAccount || !edgeAccount) {
     return null
@@ -52,7 +52,7 @@ const StartAccountSection = () => {
         planCaption={planCaption}
         edgeBaseUrl={edgeAccount.frontendBaseUrl}
         avatarClassName={LEADING_GLYPH_CLASSES}
-        triggerClassName={cn(ROW_CLASSES, 'rounded-md')}
+        triggerClassName={cn(ROW_CLASSES, 'rounded-md hover:bg-neutral-800 hover:text-white')}
         label={
           <span className='truncate' title={user.email}>
             {user.name}
@@ -70,9 +70,9 @@ const StartAccountSection = () => {
       <MenuItem
         ghosted
         onClick={() => setDialogOpen(true)}
-        aria-label='Sign in to Autonomy Edge'
+        aria-label='Sign in to your account'
         // Same width as the signed-in row so the slot does not change shape.
-        className='w-full min-w-48'
+        className='h-10 w-full min-w-0 rounded-md px-3 py-2 text-[13px] font-medium text-neutral-300 hover:bg-neutral-800 hover:text-white focus:bg-neutral-800'
       >
         <LogIn className={cn(LEADING_GLYPH_CLASSES, 'text-brand')} />
         {signedOutReason === 'expired' ? 'Session ended' : 'Sign in'}

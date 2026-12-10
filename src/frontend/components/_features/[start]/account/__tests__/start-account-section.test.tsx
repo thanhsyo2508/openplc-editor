@@ -92,7 +92,7 @@ function renderSection({
   return render(<StartAccountSection />, { wrapper })
 }
 
-const SIGN_IN_LABEL = 'Sign in to Autonomy Edge'
+const SIGN_IN_LABEL = 'Sign in to your account'
 
 describe('StartAccountSection', () => {
   it('offers a way in without opening anything', async () => {
