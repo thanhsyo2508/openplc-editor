@@ -2,15 +2,22 @@ const http = require('node:http')
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-function probeRenderer(host, port) {
+function probeRenderer(host, port, timeoutMs) {
   return new Promise((resolve) => {
     const request = http.request({ hostname: host, port, path: '/renderer.dev.js', method: 'HEAD' }, (response) => {
       response.resume()
-      resolve(response.statusCode === 200 && response.headers['content-type']?.startsWith('application/javascript'))
+      if (response.statusCode === 503) {
+        resolve({ ready: false })
+        return
+      }
+      const contentType = response.headers['content-type'] || ''
+      const ready = response.statusCode === 200 && /^(application|text)\/javascript\b/i.test(contentType)
+      resolve({ ready, error: ready ? undefined : `Renderer returned HTTP ${response.statusCode} (${contentType || 'unknown content type'}).` })
     })
 
-    request.setTimeout(2000, () => request.destroy())
-    request.on('error', () => resolve(false))
+    // webpack-dev-middleware holds this request open until the first bundle is compiled.
+    request.setTimeout(timeoutMs, () => request.destroy())
+    request.on('error', () => resolve({ ready: false }))
     request.end()
   })
 }
@@ -18,7 +25,9 @@ function probeRenderer(host, port) {
 async function waitForRenderer({ host = 'localhost', port = 1313, timeoutMs = 120000, intervalMs = 250 } = {}) {
   const deadline = Date.now() + timeoutMs
   while (Date.now() < deadline) {
-    if (await probeRenderer(host, port)) return
+    const probe = await probeRenderer(host, port, deadline - Date.now())
+    if (probe.ready) return
+    if (probe.error) throw new Error(probe.error)
     await sleep(intervalMs)
   }
 
